@@ -338,7 +338,7 @@ const hf = new Hydrafetch({
 | `startCrawl(url, options?)` | `string` | 1 per page |
 | `startBatch(urls, options?)` | `string` | 1 per page |
 | `submitBatch(urls, options?)` | `BatchAccepted` (`batchId`, `status`, `invalidUrls`) | 1 per page |
-| `crawlStatus(id)`, `batchStatus(id)` | `JobResult` | free |
+| `crawlStatus(id, { offset, limit })`, `batchStatus(id, { offset, limit })` | `JobResult`, up to 500 pages; follow `nextOffset`, or `limit: 0` for progress only | free |
 | `cancelCrawl(id)`, `cancelBatch(id)` | `JobResult` | free, pages not yet read are not charged |
 | `createMonitor(input)`, `updateMonitor(id, changes)` | `Monitor` | free; checks are charged as they run |
 | `listMonitors(page?)`, `getMonitor(id)` | `Monitor[]`, `Monitor` | free |

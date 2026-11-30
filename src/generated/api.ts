@@ -372,7 +372,7 @@ export interface paths {
         };
         /**
          * Get crawl status
-         * @description Poll a crawl for its progress and per-page results.
+         * @description Poll a crawl for its progress and per-page results, up to 500 pages at a time. Follow nextOffset for the rest, or pass limit=0 to read only the progress while it runs.
          */
         get: operations["crawlStatus"];
         put?: never;
@@ -396,7 +396,7 @@ export interface paths {
         };
         /**
          * Get batch status
-         * @description Poll a batch for its progress and per-URL results.
+         * @description Poll a batch for its progress and per-URL results, up to 500 URLs at a time. Follow nextOffset for the rest, or pass limit=0 to read only the progress while it runs.
          */
         get: operations["crawlBatchStatus"];
         put?: never;
@@ -482,7 +482,7 @@ export interface paths {
         put?: never;
         /**
          * Search open jobs across company career sites
-         * @description Search open jobs collected from company career sites and hiring platforms, by words in the title, with optional location, remote and posted-within filters. Newest first. Costs 1 credit per 10 jobs returned; a search with no jobs is free.
+         * @description Search open jobs collected from company career sites and hiring platforms, by words in the title, the description or the skills it names, with optional location, remote and posted-within filters. Best matches first, and a small spelling mistake still matches. Costs 1 credit per 10 jobs returned; a search with no jobs is free.
          */
         post: operations["jobsIndexSearch"];
         delete?: never;
@@ -545,26 +545,6 @@ export interface paths {
          * @description Pull schema-shaped JSON out of one or many pages in a single call. An LLM maps each page onto your schema and/or prompt. Point at a single page, a list, or a crawl scope with a trailing `/*` wildcard; optionally let web search find extra source pages, return per-field confidence with the source passage behind each value, and merge everything into one deduplicated collection of entities. Charged per page that returns data.
          */
         post: operations["extractRun"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/web/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Rate a result
-         * @description Tell us whether a result was accurate. Rate a request by its id (the X-Request-Id header) or by the URL it read. Rating the same request again replaces the earlier rating. Free.
-         */
-        post: operations["resultFeedbackRateResult"];
         delete?: never;
         options?: never;
         head?: never;
@@ -674,6 +654,26 @@ export interface paths {
         get: operations["monitorsCheck"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rate a result
+         * @description Tell us whether a result was accurate. Rate a request by its id (the X-Request-Id header) or by the URL it read. Rating the same request again replaces the earlier rating. Free.
+         */
+        post: operations["resultFeedbackRateResult"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2173,7 +2173,7 @@ export interface components {
             /** @description The scraped page, once completed. */
             data: components["schemas"]["WebScrapeDataDto"] | null;
         };
-        CrawlStatusResponseDto: {
+        CrawlStatusPageDto: {
             /**
              * @description The crawl or batch id.
              * @example 019f3c09-6fae-740f-9257-10c2b6af7f43
@@ -2218,9 +2218,19 @@ export interface components {
             creditsUsed: number;
             /** @description Per-page status and results. */
             pages: components["schemas"]["CrawlPageResultDto"][];
+            /**
+             * @description Position of the first page in this response.
+             * @example 0
+             */
+            offset: number;
+            /**
+             * @description Pass this as offset to read the next pages; null once every page has been returned.
+             * @example 500
+             */
+            nextOffset: number | null;
         };
         CrawlStatusEnvelopeDto: {
-            data: components["schemas"]["CrawlStatusResponseDto"];
+            data: components["schemas"]["CrawlStatusPageDto"];
         };
         WebhookDeliveryDto: {
             /** @example 019f3c09-6fae-740f-9257-10c2b6af7f43 */
@@ -2347,7 +2357,7 @@ export interface components {
         };
         JobsIndexSearchRequestDto: {
             /**
-             * @description Words to find in the job title. Every word must appear.
+             * @description Words to find in the job title, description or skills. Every word must appear.
              * @example data engineer
              */
             query: string;
@@ -2356,6 +2366,11 @@ export interface components {
              * @example Berlin
              */
             location?: string;
+            /**
+             * @description Only jobs in this country, as a two-letter ISO 3166 code.
+             * @example DE
+             */
+            country?: string;
             /**
              * @description Only jobs marked remote.
              * @example false
@@ -2367,7 +2382,7 @@ export interface components {
              */
             postedWithinDays?: number;
             /**
-             * @description How many jobs to return, newest first. Defaults to 10.
+             * @description How many jobs to return, best matches first. Defaults to 10.
              * @example 10
              */
             limit?: number;
@@ -2406,6 +2421,16 @@ export interface components {
             department: string | null;
             /** @example Berlin, Germany */
             location: string | null;
+            /**
+             * @description The country of the job location, as a two-letter ISO 3166 code.
+             * @example DE
+             */
+            country: string | null;
+            /**
+             * @description The state or province code, for jobs in the United States, Canada and Australia.
+             * @example CA
+             */
+            region: string | null;
             /** @example false */
             remote: boolean | null;
             /** @example Full-time */
@@ -2698,35 +2723,6 @@ export interface components {
         };
         ExtractResponseDto: {
             data: components["schemas"]["ExtractResultDto"];
-        };
-        ResultFeedbackDto: {
-            /**
-             * Format: uuid
-             * @description The request being rated: the X-Request-Id response header, or usage.requestId from an MCP tool. Give this or url.
-             */
-            requestId?: string;
-            /** @description The URL that was read, when the request id is not to hand. Rates the latest request for it in the last 24 hours. */
-            url?: string;
-            /**
-             * @description Whether the result was accurate.
-             * @enum {string}
-             */
-            rating: "good" | "bad";
-            /** @description What was wrong, for a bad rating. */
-            reasons?: ("missing_content" | "wrong_content" | "blocked" | "slow" | "formatting" | "other")[];
-            /** @description More detail, in your own words. */
-            note?: string;
-        };
-        ResultFeedbackDataDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            requestId: string;
-            /** @enum {string} */
-            rating: "good" | "bad";
-        };
-        ResultFeedbackResponseDto: {
-            data: components["schemas"]["ResultFeedbackDataDto"];
         };
         MonitorPagesTargetDto: {
             /**
@@ -3186,6 +3182,35 @@ export interface components {
         };
         MonitorCheckEnvelopeDto: {
             data: components["schemas"]["MonitorCheckResponseDto"];
+        };
+        ResultFeedbackDto: {
+            /**
+             * Format: uuid
+             * @description The request being rated: the X-Request-Id response header, or usage.requestId from an MCP tool. Give this or url.
+             */
+            requestId?: string;
+            /** @description The URL that was read, when the request id is not to hand. Rates the latest request for it in the last 24 hours. */
+            url?: string;
+            /**
+             * @description Whether the result was accurate.
+             * @enum {string}
+             */
+            rating: "good" | "bad";
+            /** @description What was wrong, for a bad rating. */
+            reasons?: ("missing_content" | "wrong_content" | "blocked" | "slow" | "formatting" | "other")[];
+            /** @description More detail, in your own words. */
+            note?: string;
+        };
+        ResultFeedbackDataDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            rating: "good" | "bad";
+        };
+        ResultFeedbackResponseDto: {
+            data: components["schemas"]["ResultFeedbackDataDto"];
         };
         WebErrorBody: {
             /**
@@ -7815,7 +7840,12 @@ export interface operations {
     };
     crawlStatus: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Position of the first page to return. Defaults to 0. */
+                offset?: number;
+                /** @description How many pages to return, 0 to 500. Defaults to 500; 0 returns only the progress. */
+                limit?: number;
+            };
             header?: never;
             path: {
                 /** @description The crawl id returned when the crawl started. */
@@ -8249,7 +8279,12 @@ export interface operations {
     };
     crawlBatchStatus: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Position of the first page to return. Defaults to 0. */
+                offset?: number;
+                /** @description How many pages to return, 0 to 500. Defaults to 500; 0 returns only the progress. */
+                limit?: number;
+            };
             header?: never;
             path: {
                 /** @description The batch id returned when the batch started. */
@@ -10385,250 +10420,6 @@ export interface operations {
             };
         };
     };
-    resultFeedbackRateResult: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Any unique string up to 255 visible characters. Send the same key when you retry a request: for 12 hours a repeat returns the first answer again, with an Idempotent-Replayed: true header, without doing the work or charging a second time. A repeat that arrives while the first is still running gets 409 IDEMPOTENCY_IN_PROGRESS; the same key with a different body gets 409 IDEMPOTENCY_KEY_REUSED. */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResultFeedbackDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResultFeedbackResponseDto"];
-                };
-            };
-            /** @description The request body or query failed validation. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "url must be a valid URL"
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The X-API-Key header is missing, malformed, or names a key that no longer exists. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The workspace has no credits left for this request. Nothing was charged and nothing was fetched. */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "INSUFFICIENT_CREDITS",
-                     *         "message": "Insufficient credits"
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The key is valid but the workspace may not make this request. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "WORKSPACE_BANNED",
-                     *         "message": "This workspace has been suspended and cannot make API requests."
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description No such job, or the id belongs to another workspace. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "NOT_FOUND",
-                     *         "message": "Job not found"
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The Idempotency-Key on this request is still running from an earlier attempt (IDEMPOTENCY_IN_PROGRESS: wait Retry-After seconds and send it again to get the saved answer), or was already used with a different request body (IDEMPOTENCY_KEY_REUSED: use a new key). Nothing was charged. */
-            409: {
-                headers: {
-                    /** @description Seconds to wait before sending the same request again. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "IDEMPOTENCY_IN_PROGRESS",
-                     *         "message": "A request with this Idempotency-Key is still running."
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The target site did not respond, or we could not read that page. This is a fact about that URL rather than a fault on our side, and retrying it will not change the answer. When details.retryAfterSeconds is present, asking again before then returns this same answer. Nothing was charged. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "UPSTREAM_UNREACHABLE",
-                     *         "message": "The origin did not respond to any attempt we made."
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description The workspace exceeded its per-minute request limit. Read the RateLimit headers, or Retry-After on this response, and retry after the window resets. */
-            429: {
-                headers: {
-                    /** @description Seconds to wait before retrying. Prefer this over a fixed backoff. */
-                    "Retry-After"?: number;
-                    /** @description Requests remaining (r) and seconds until the window resets (t). */
-                    RateLimit?: string;
-                    /** @description The quota (q) for your plan and the window it applies over (w), in seconds. */
-                    "RateLimit-Policy"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "TOO_MANY_REQUESTS",
-                     *         "message": "Rate limit exceeded for this workspace and plan."
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description Unexpected server error. Nothing was charged. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "INTERNAL_SERVER_ERROR",
-                     *         "message": "Internal server error"
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-            /** @description A dependency needed for the requested formats is unavailable. Safe to retry. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "error": {
-                     *         "code": "SERVICE_UNAVAILABLE",
-                     *         "message": "The summary and json formats are not available."
-                     *       },
-                     *       "meta": {
-                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["WebError"];
-                };
-            };
-        };
-    };
     monitorsList: {
         parameters: {
             query?: {
@@ -12317,6 +12108,250 @@ export interface operations {
                      *       "error": {
                      *         "code": "NOT_FOUND",
                      *         "message": "Job not found"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The target site did not respond, or we could not read that page. This is a fact about that URL rather than a fault on our side, and retrying it will not change the answer. When details.retryAfterSeconds is present, asking again before then returns this same answer. Nothing was charged. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UPSTREAM_UNREACHABLE",
+                     *         "message": "The origin did not respond to any attempt we made."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace exceeded its per-minute request limit. Read the RateLimit headers, or Retry-After on this response, and retry after the window resets. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying. Prefer this over a fixed backoff. */
+                    "Retry-After"?: number;
+                    /** @description Requests remaining (r) and seconds until the window resets (t). */
+                    RateLimit?: string;
+                    /** @description The quota (q) for your plan and the window it applies over (w), in seconds. */
+                    "RateLimit-Policy"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "TOO_MANY_REQUESTS",
+                     *         "message": "Rate limit exceeded for this workspace and plan."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description Unexpected server error. Nothing was charged. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "Internal server error"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description A dependency needed for the requested formats is unavailable. Safe to retry. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "The summary and json formats are not available."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+        };
+    };
+    resultFeedbackRateResult: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string up to 255 visible characters. Send the same key when you retry a request: for 12 hours a repeat returns the first answer again, with an Idempotent-Replayed: true header, without doing the work or charging a second time. A repeat that arrives while the first is still running gets 409 IDEMPOTENCY_IN_PROGRESS; the same key with a different body gets 409 IDEMPOTENCY_KEY_REUSED. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultFeedbackDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultFeedbackResponseDto"];
+                };
+            };
+            /** @description The request body or query failed validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "url must be a valid URL"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The X-API-Key header is missing, malformed, or names a key that no longer exists. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace has no credits left for this request. Nothing was charged and nothing was fetched. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INSUFFICIENT_CREDITS",
+                     *         "message": "Insufficient credits"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The key is valid but the workspace may not make this request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "WORKSPACE_BANNED",
+                     *         "message": "This workspace has been suspended and cannot make API requests."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description No such job, or the id belongs to another workspace. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Job not found"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The Idempotency-Key on this request is still running from an earlier attempt (IDEMPOTENCY_IN_PROGRESS: wait Retry-After seconds and send it again to get the saved answer), or was already used with a different request body (IDEMPOTENCY_KEY_REUSED: use a new key). Nothing was charged. */
+            409: {
+                headers: {
+                    /** @description Seconds to wait before sending the same request again. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_IN_PROGRESS",
+                     *         "message": "A request with this Idempotency-Key is still running."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"

@@ -209,22 +209,32 @@ describe('jobs', () => {
     expect(body.formats).toBeUndefined();
   });
 
-  it('polls until a terminal status and reports progress', async () => {
+  it('polls progress only, then collects every page of the finished job', async () => {
     const statuses = ['pending', 'running', 'completed'];
+    const pagesAt: Record<string, [string[], number | null]> = { '0': [['a', 'b'], 2], '2': [['c'], null] };
+    const reads: URLSearchParams[] = [];
     let i = 0;
-    const fetchImpl = mockFetch((url) =>
-      url.includes('/batch/')
-        ? jsonResponse({ success: true, data: { status: statuses[i++] ?? 'completed' } })
-        : jsonResponse({ batchId: 'b_1' }, 201),
-    );
+    const fetchImpl = mockFetch((url) => {
+      if (!url.includes('/batch/')) return jsonResponse({ batchId: 'b_1' }, 201);
+      const query = new URL(url).searchParams;
+      reads.push(query);
+      if (query.get('limit') === '0') {
+        return jsonResponse({ success: true, data: { status: statuses[i++] ?? 'completed', pages: [] } });
+      }
+      const [pages, nextOffset] = pagesAt[query.get('offset') ?? '0'] ?? [[], null];
+      return jsonResponse({ success: true, data: { status: 'completed', pages, nextOffset } });
+    });
     const seen: string[] = [];
     const job = await clientWith(fetchImpl).batchAndWait(
       ['https://a.example'],
       {},
       { pollIntervalMs: 1, onProgress: (j) => seen.push(String(j.status)) },
     );
-    expect(job.status).toBe('completed');
+    expect(job.pages).toEqual(['a', 'b', 'c']);
+    expect(job.nextOffset).toBeNull();
     expect(seen).toEqual(['pending', 'running', 'completed']);
+    expect(reads.slice(0, 3).map((q) => q.get('limit'))).toEqual(['0', '0', '0']);
+    expect(reads.slice(3).map((q) => q.get('offset'))).toEqual(['0', '2']);
   });
 
   it('times out rather than polling forever', async () => {

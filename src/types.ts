@@ -73,7 +73,9 @@ export type BatchOptions = Omit<Schemas['BatchRequestDto'], 'urls'>;
 
 export type BatchAccepted = Schemas['BatchAcceptedDto'];
 
-export type JobResult = Schemas['CrawlStatusResponseDto'];
+export type JobResult = Schemas['CrawlStatusPageDto'];
+
+export type StatusPage = NonNullable<operations['crawlStatus']['parameters']['query']>;
 
 export type JobStatus = JobResult['status'];
 

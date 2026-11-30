@@ -34,6 +34,7 @@ import type {
   SearchJobsOptions,
   SearchOptions,
   SearchResult,
+  StatusPage,
   StyleguideOptions,
   StyleguideResult,
   WaitOptions,
@@ -413,8 +414,10 @@ export class Hydrafetch {
     return id;
   }
 
-  crawlStatus(id: string): Promise<JobResult> {
-    return this.request<JobResult>('GET', `/v1/web/crawl/${encodeURIComponent(id)}`);
+  crawlStatus(id: string, page: StatusPage = {}): Promise<JobResult> {
+    return this.request<JobResult>('GET', `/v1/web/crawl/${encodeURIComponent(id)}`, undefined, {
+      ...page,
+    });
   }
 
   async submitBatch(urls: string[], options: BatchOptions = {}): Promise<BatchAccepted> {
@@ -441,8 +444,10 @@ export class Hydrafetch {
     return (await this.submitBatch(urls, options)).batchId;
   }
 
-  batchStatus(id: string): Promise<JobResult> {
-    return this.request<JobResult>('GET', `/v1/web/batch/${encodeURIComponent(id)}`);
+  batchStatus(id: string, page: StatusPage = {}): Promise<JobResult> {
+    return this.request<JobResult>('GET', `/v1/web/batch/${encodeURIComponent(id)}`, undefined, {
+      ...page,
+    });
   }
 
   cancelCrawl(id: string): Promise<JobResult> {
@@ -454,11 +459,15 @@ export class Hydrafetch {
   }
 
   crawlAndWait(url: string, options: CrawlOptions = {}, wait: WaitOptions = {}): Promise<JobResult> {
-    return this.startCrawl(url, options).then((id) => this.waitForJob(() => this.crawlStatus(id), wait));
+    return this.startCrawl(url, options).then((id) =>
+      this.waitForJob((page) => this.crawlStatus(id, page), wait),
+    );
   }
 
   batchAndWait(urls: string[], options: BatchOptions = {}, wait: WaitOptions = {}): Promise<JobResult> {
-    return this.startBatch(urls, options).then((id) => this.waitForJob(() => this.batchStatus(id), wait));
+    return this.startBatch(urls, options).then((id) =>
+      this.waitForJob((page) => this.batchStatus(id, page), wait),
+    );
   }
 
   async createMonitor(input: MonitorInput): Promise<Monitor> {
@@ -527,22 +536,39 @@ export class Hydrafetch {
     }
   }
 
-  private async waitForJob(poll: () => Promise<JobResult>, wait: WaitOptions): Promise<JobResult> {
+  private async waitForJob(
+    status: (page: StatusPage) => Promise<JobResult>,
+    wait: WaitOptions,
+  ): Promise<JobResult> {
     const timeoutMs = wait.timeoutMs ?? 300_000;
     const interval = wait.pollIntervalMs ?? 2_000;
     const deadline = Date.now() + timeoutMs;
     const terminal = new Set(['completed', 'failed', 'cancelled']);
 
     for (;;) {
-      const job = await poll();
+      const job = await status({ limit: 0 });
       wait.onProgress?.(job);
-      if (terminal.has(String(job.status))) return job;
+      if (terminal.has(String(job.status))) return this.everyPage(status);
       if (Date.now() + interval > deadline) {
         throw new HydrafetchTimeoutError(
           `Job did not finish within ${timeoutMs}ms. It is still running server-side; poll its status directly, or pass a webhook.`,
         );
       }
       await sleep(interval);
+    }
+  }
+
+  private async everyPage(status: (page: StatusPage) => Promise<JobResult>): Promise<JobResult> {
+    const pages: JobResult['pages'] = [];
+    let offset = 0;
+    for (;;) {
+      const job = await status({ offset });
+      pages.push(...(job.pages ?? []));
+      const following = job.nextOffset;
+      if (typeof following !== 'number' || following <= offset) {
+        return { ...job, pages, offset: 0, nextOffset: null };
+      }
+      offset = following;
     }
   }
 }
