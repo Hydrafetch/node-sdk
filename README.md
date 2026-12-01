@@ -203,6 +203,48 @@ acme.opened.forEach((j) => console.log(j.title, j.seniority, j.firstSeenAt));
 
 A search costs 1 credit per 10 jobs returned, and an empty one is free. Hiring changes cost 1 credit per company we have jobs for; companies we do not track yet come back empty and are free.
 
+## Companies
+
+Look up a company by its domain or LinkedIn page, find companies by industry, country, size and founding year, and match a company name to the companies it most likely is:
+
+```ts
+const found = await hf.enrichCompany('stripe.com');
+if (found) {
+  const { name, industryGroup, headquarters, employeeCountBucket } = found.company;
+  console.log(name, industryGroup, headquarters.country, employeeCountBucket);
+}
+
+await hf.enrichCompany({ linkedin: 'https://www.linkedin.com/company/stripe/' });
+
+const page = await hf.searchCompanies({
+  query: 'payroll',
+  countries: ['DE', 'AT'],
+  industryGroups: ['Software Development'],
+  employeeCountBuckets: ['11-50', '51-200'],
+  foundedYearMin: 2015,
+  includeTotal: true,
+});
+console.log(page.total, page.results.map((c) => c.domain));
+
+const [best] = await hf.resolveCompany('Stripe', { country: 'US' });
+console.log(best?.company.domain, best?.score, best?.matchedOn);
+```
+
+`enrichCompany` returns `null` for a company we cannot find. `enriching: true` means we had not read the company's site yet: the answer has what we could read now, and asking again later returns a fuller record. Each field in `sources` says where it came from and when it was last seen there.
+
+Without a `query`, search results come in the order their records last changed, and the cursor pages through all of them. To keep your own copy in sync, page through once, then send `since` with the time you last started:
+
+```ts
+let cursor: string | undefined;
+do {
+  const page = await hf.searchCompanies({ since: '2026-11-01', limit: 100, cursor });
+  save(page.results);
+  cursor = page.nextCursor ?? undefined;
+} while (cursor);
+```
+
+Enrich costs 5 credits per company found, search 1 credit per company returned with the total free, and a match 1 credit when it returns a candidate. A company we cannot find, a search with no results and a name that matches nothing are free.
+
 ## Monitors
 
 Watch pages, a whole site or a search on a schedule and hear about what changed. Monitors are available on paid plans.
@@ -326,10 +368,13 @@ const hf = new Hydrafetch({
 | `news(query, options?)` | `NewsResult` | 1 + 1 per article read; free when empty |
 | `searchJobs(query, options?)` | `OpenJob[]` | 1 per 10 jobs |
 | `hiringChanges(domains, since, options?)` | `CompanyHiringChanges[]` | 1 per company with jobs |
+| `enrichCompany(domain)`, `enrichCompany({ linkedin })` | `CompanyData`, or `null` when not found | 5 per company found |
+| `searchCompanies(options?)` | `CompanySearchPage` (`results`, `nextCursor`, `total`) | 1 per company returned |
+| `resolveCompany(name, hints?)` | `CompanyCandidate[]`, best first | 1 when it returns a candidate |
 | `extract(urls, options?)` | `ExtractResult<T>` | 5 per URL |
-| `brand(domain)` | `BrandResult` | 5 |
-| `logo(domain, options?)` | `LogoResult` | 1 |
-| `styleguide(domainOrUrl, options?)` | `StyleguideResult` | 10 |
+| `brand(domain)` | `BrandResult`, or `null` when the domain cannot be resolved | 5 |
+| `logo(domain, options?)` | `LogoResult`, or `null` | 1 |
+| `styleguide(domainOrUrl, options?)` | `StyleguideResult`, or `null` | 10 |
 | `screenshot(url, options?)` | `ScreenshotResult` | 5 |
 | `images(url)` | `ImagesResult` | 1 |
 | `links(url, options?)` | `ScrapeResult<'links'>` | 1 |

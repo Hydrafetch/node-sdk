@@ -156,3 +156,21 @@ export interface MonitorPage {
   limit?: number;
   offset?: number;
 }
+
+export type Company = Schemas['CompanyDto'];
+
+export type CompanyFieldSource = Schemas['CompanyFieldSourceDto'];
+
+export type CompanyData = Schemas['CompanyDataDto'];
+
+export type CompanyEnrichQuery = NonNullable<operations['companiesEnrich']['parameters']['query']>;
+
+export type CompanySearchOptions = Schemas['CompanySearchRequestDto'];
+
+export type CompanySearchPage = Schemas['CompanySearchDataDto'];
+
+export type CompanyResolveHints = Omit<Schemas['CompanyResolveRequestDto'], 'name'>;
+
+export type CompanyCandidate = Schemas['CompanyCandidateDto'];
+
+export type CompanyResolveData = Schemas['CompanyResolveDataDto'];

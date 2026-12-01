@@ -1,5 +1,12 @@
 import { HydrafetchError, HydrafetchTimeoutError } from './errors.js';
 import type {
+  CompanyCandidate,
+  CompanyData,
+  CompanyEnrichQuery,
+  CompanyResolveData,
+  CompanyResolveHints,
+  CompanySearchOptions,
+  CompanySearchPage,
   Monitor,
   MonitorChanges,
   MonitorCheck,
@@ -87,6 +94,12 @@ const BACKOFF_CAP_MS = 8_000;
 
 function backoffMs(attempt: number): number {
   return Math.floor(Math.random() * Math.min(BACKOFF_CAP_MS, 500 * 2 ** attempt));
+}
+
+function dataOf<T>(body: unknown): T {
+  return (
+    body !== null && typeof body === 'object' && 'data' in body ? (body as { data: T }).data : body
+  ) as T;
 }
 
 function retryAfterSeconds(header: string | null, details: unknown): number | undefined {
@@ -296,7 +309,7 @@ export class Hydrafetch {
           poll = parsed.poll;
           break;
         }
-        return (parsed?.data ?? (parsed as unknown as T)) as T;
+        return dataOf<T>(parsed);
       } catch (error) {
         if (error instanceof HydrafetchError) throw error;
         if ((error as Error)?.name === 'AbortError') {
@@ -370,17 +383,20 @@ export class Hydrafetch {
     });
   }
 
-  brand(domain: string): Promise<BrandResult> {
-    return this.request<BrandResult>('GET', '/v1/web/brand', undefined, { domain });
+  brand(domain: string): Promise<BrandResult | null> {
+    return this.request<BrandResult | null>('GET', '/v1/web/brand', undefined, { domain });
   }
 
-  logo(domain: string, options: BrandOptions = {}): Promise<LogoResult> {
-    return this.request<LogoResult>('GET', '/v1/web/brand/logo', undefined, { domain, ...options });
+  logo(domain: string, options: BrandOptions = {}): Promise<LogoResult | null> {
+    return this.request<LogoResult | null>('GET', '/v1/web/brand/logo', undefined, { domain, ...options });
   }
 
-  styleguide(domainOrUrl: string, options: StyleguideOptions = {}): Promise<StyleguideResult> {
+  styleguide(
+    domainOrUrl: string,
+    options: StyleguideOptions = {},
+  ): Promise<StyleguideResult | null> {
     const target = /^https?:\/\//i.test(domainOrUrl) ? { url: domainOrUrl } : { domain: domainOrUrl };
-    return this.request<StyleguideResult>('GET', '/v1/web/styleguide', undefined, {
+    return this.request<StyleguideResult | null>('GET', '/v1/web/styleguide', undefined, {
       ...target,
       ...options,
     });
@@ -470,6 +486,25 @@ export class Hydrafetch {
     );
   }
 
+  enrichCompany(company: string | CompanyEnrichQuery): Promise<CompanyData | null> {
+    const query = typeof company === 'string' ? { domain: company } : company;
+    return this.request<CompanyData | null>('GET', '/v1/web/companies/enrich', undefined, {
+      ...query,
+    });
+  }
+
+  searchCompanies(options: CompanySearchOptions = {}): Promise<CompanySearchPage> {
+    return this.request<CompanySearchPage>('POST', '/v1/web/companies/search', options);
+  }
+
+  async resolveCompany(name: string, hints: CompanyResolveHints = {}): Promise<CompanyCandidate[]> {
+    const data = await this.request<CompanyResolveData>('POST', '/v1/web/companies/resolve', {
+      name,
+      ...hints,
+    });
+    return data.candidates;
+  }
+
   async createMonitor(input: MonitorInput): Promise<Monitor> {
     return this.request<Monitor>('POST', '/v1/web/monitors', input);
   }
@@ -518,7 +553,7 @@ export class Hydrafetch {
     for (;;) {
       await sleep(CALL_JOB_POLL_MS);
       const job = await this.request<CallJob>('GET', poll);
-      if (job.status === 'completed') return (job.result?.data ?? job.result) as T;
+      if (job.status === 'completed') return dataOf<T>(job.result);
       if (job.status === 'failed') {
         throw new HydrafetchError({
           code: job.error?.code ?? 'JOB_FAILED',

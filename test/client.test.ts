@@ -611,3 +611,54 @@ describe('monitors', () => {
     expect(err.status).toBe(403);
   });
 });
+
+describe('companies', () => {
+  const company = { id: 'org_1', domain: 'stripe.com', name: 'Stripe' };
+
+  it('enriches by domain or by LinkedIn page with a GET', async () => {
+    const f = mockFetch(() => jsonResponse({ success: true, data: { company, enriching: false } }));
+    const hf = clientWith(f);
+    expect(await hf.enrichCompany('stripe.com')).toEqual({ company, enriching: false });
+    await hf.enrichCompany({ linkedin: 'https://www.linkedin.com/company/stripe/' });
+    expect(callAt(f, 0).init.method).toBe('GET');
+    expect(callAt(f, 0).url).toBe('https://api.hydrafetch.com/v1/web/companies/enrich?domain=stripe.com');
+    expect(callAt(f, 1).url).toBe(
+      'https://api.hydrafetch.com/v1/web/companies/enrich?linkedin=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fstripe%2F',
+    );
+  });
+
+  it('gives null for a company that cannot be found, not the response envelope', async () => {
+    const f = mockFetch(() => jsonResponse({ success: true, data: null, meta: { requestId: 'req_1' } }));
+    expect(await clientWith(f).enrichCompany('nobody.example')).toBeNull();
+  });
+
+  it('posts search filters and returns the page with its cursor and total', async () => {
+    const page = { results: [company], nextCursor: 'eyJvIjoxfQ', total: 184, totalIsLowerBound: false };
+    const f = mockFetch(() => jsonResponse({ success: true, data: page }));
+    const out = await clientWith(f).searchCompanies({
+      query: 'payroll',
+      countries: ['DE'],
+      employeeCountBuckets: ['11-50'],
+      limit: 1,
+      includeTotal: true,
+    });
+    expect(out).toEqual(page);
+    expect(callAt(f).url).toBe('https://api.hydrafetch.com/v1/web/companies/search');
+    expect(bodyOf(f)).toEqual({
+      query: 'payroll',
+      countries: ['DE'],
+      employeeCountBuckets: ['11-50'],
+      limit: 1,
+      includeTotal: true,
+    });
+  });
+
+  it('matches a name with its hints and returns the candidates best first', async () => {
+    const candidates = [{ company, score: 1, matchedOn: ['domain'] }];
+    const f = mockFetch(() => jsonResponse({ success: true, data: { candidates } }));
+    const out = await clientWith(f).resolveCompany('Stripe', { country: 'US', domain: 'stripe.com' });
+    expect(out).toEqual(candidates);
+    expect(callAt(f).url).toBe('https://api.hydrafetch.com/v1/web/companies/resolve');
+    expect(bodyOf(f)).toEqual({ name: 'Stripe', country: 'US', domain: 'stripe.com' });
+  });
+});
