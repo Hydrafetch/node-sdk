@@ -662,3 +662,50 @@ describe('companies', () => {
     expect(bodyOf(f)).toEqual({ name: 'Stripe', country: 'US', domain: 'stripe.com' });
   });
 });
+
+describe('investors', () => {
+  const investor = { id: '019a5b21-4c8e-7d30-a1f2-6e9b0c3d7a14', kind: 'investor', name: 'Acme Ventures' };
+
+  it('posts search filters and sort, and returns the page with its cursor and total', async () => {
+    const page = { results: [investor], nextCursor: 'eyJzIjoicCJ9', total: 96, totalIsLowerBound: false };
+    const f = mockFetch(() => jsonResponse({ success: true, data: page }));
+    const out = await clientWith(f).searchInvestors({
+      types: ['vc'],
+      stages: ['seed'],
+      countries: ['IN'],
+      lastInvestedAfter: '2026-01-01',
+      sort: 'portfolioSize',
+      limit: 1,
+    });
+    expect(out).toEqual(page);
+    expect(callAt(f).url).toBe('https://api.hydrafetch.com/v1/web/investors/search');
+    expect(bodyOf(f)).toEqual({
+      types: ['vc'],
+      stages: ['seed'],
+      countries: ['IN'],
+      lastInvestedAfter: '2026-01-01',
+      sort: 'portfolioSize',
+      limit: 1,
+    });
+  });
+
+  it('gets one investor by id, and null for an id it does not hold', async () => {
+    const f = mockFetch((url) =>
+      jsonResponse({ success: true, data: url.endsWith(investor.id) ? { investor } : null }),
+    );
+    const hf = clientWith(f);
+    expect(await hf.getInvestor(investor.id)).toEqual({ investor });
+    expect(await hf.getInvestor('019a5b21-0000-7000-8000-000000000000')).toBeNull();
+    expect(callAt(f, 0).init.method).toBe('GET');
+    expect(callAt(f, 0).url).toBe(`https://api.hydrafetch.com/v1/web/investors/${investor.id}`);
+  });
+
+  it('pages a portfolio with the cursor and limit in the query', async () => {
+    const page = { companies: [], nextCursor: null, total: 214 };
+    const f = mockFetch(() => jsonResponse({ success: true, data: page }));
+    expect(await clientWith(f).investorPortfolio(investor.id, { cursor: 'eyJvIjoxMH0', limit: 10 })).toEqual(page);
+    expect(callAt(f).url).toBe(
+      `https://api.hydrafetch.com/v1/web/investors/${investor.id}/portfolio?cursor=eyJvIjoxMH0&limit=10`,
+    );
+  });
+});

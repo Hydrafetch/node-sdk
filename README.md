@@ -245,6 +245,38 @@ do {
 
 Enrich costs 5 credits per company found, search 1 credit per company returned with the total free, and a match 1 credit when it returns a candidate. A company we cannot find, a search with no results and a name that matches nothing are free.
 
+## Investors
+
+Find investment firms and companies that invest by type, the stages they back, country, how recently they invested and how many companies they backed, then read any investor's portfolio:
+
+```ts
+const page = await hf.searchInvestors({
+  types: ['vc'],
+  stages: ['seed'],
+  countries: ['IN'],
+  lastInvestedAfter: '2026-01-01',
+  sort: 'portfolioSize',
+  includeTotal: true,
+});
+for (const investor of page.results) {
+  console.log(investor.name, investor.kind, investor.portfolio.companies, investor.portfolio.lastInvestedAt);
+}
+
+const found = await hf.getInvestor(page.results[0].id);
+console.log(found?.investor.portfolio.stages);
+
+let cursor: string | undefined;
+do {
+  const portfolio = await hf.investorPortfolio(page.results[0].id, { limit: 50, cursor });
+  for (const held of portfolio?.companies ?? []) console.log(held.company.domain, held.rounds, held.stages);
+  cursor = portfolio?.nextCursor ?? undefined;
+} while (cursor);
+```
+
+`kind` is `investor` for an investment firm or fund and `company` for an operating company that also invests. `sort` is `changed` (the default, oldest change first, the order to page everything in), `portfolioSize` or `lastInvested`; a cursor belongs to the sort that made it. `getInvestor` and `investorPortfolio` return `null` for an id we do not hold, and an id that was merged into another investor answers with that investor.
+
+Search costs 1 credit per investor returned with the total free, an investor 1 credit, and a portfolio 1 credit per 10 companies returned. An id we do not hold and a search with no results are free.
+
 ## Monitors
 
 Watch pages, a whole site or a search on a schedule and hear about what changed. Monitors are available on paid plans.
@@ -371,6 +403,9 @@ const hf = new Hydrafetch({
 | `enrichCompany(domain)`, `enrichCompany({ linkedin })` | `CompanyData`, or `null` when not found | 5 per company found |
 | `searchCompanies(options?)` | `CompanySearchPage` (`results`, `nextCursor`, `total`) | 1 per company returned |
 | `resolveCompany(name, hints?)` | `CompanyCandidate[]`, best first | 1 when it returns a candidate |
+| `searchInvestors(options?)` | `InvestorSearchPage` (`results`, `nextCursor`, `total`) | 1 per investor returned |
+| `getInvestor(id)` | `InvestorData`, or `null` when not found | 1 per investor found |
+| `investorPortfolio(id, { cursor?, limit? })` | `InvestorPortfolioPage` (`companies`, `nextCursor`, `total`), or `null` | 1 per 10 companies returned |
 | `extract(urls, options?)` | `ExtractResult<T>` | 5 per URL |
 | `brand(domain)` | `BrandResult`, or `null` when the domain cannot be resolved | 5 |
 | `logo(domain, options?)` | `LogoResult`, or `null` | 1 |

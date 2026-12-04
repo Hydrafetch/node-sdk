@@ -7,6 +7,11 @@ import type {
   CompanyResolveHints,
   CompanySearchOptions,
   CompanySearchPage,
+  InvestorData,
+  InvestorPortfolioPage,
+  InvestorPortfolioQuery,
+  InvestorSearchOptions,
+  InvestorSearchPage,
   Monitor,
   MonitorChanges,
   MonitorCheck,
@@ -495,6 +500,26 @@ export class Hydrafetch {
 
   searchCompanies(options: CompanySearchOptions = {}): Promise<CompanySearchPage> {
     return this.request<CompanySearchPage>('POST', '/v1/web/companies/search', options);
+  }
+
+  searchInvestors(options: InvestorSearchOptions = {}): Promise<InvestorSearchPage> {
+    return this.request<InvestorSearchPage>('POST', '/v1/web/investors/search', options);
+  }
+
+  getInvestor(id: string): Promise<InvestorData | null> {
+    return this.request<InvestorData | null>('GET', `/v1/web/investors/${encodeURIComponent(id)}`);
+  }
+
+  investorPortfolio(
+    id: string,
+    options: InvestorPortfolioQuery = {},
+  ): Promise<InvestorPortfolioPage | null> {
+    return this.request<InvestorPortfolioPage | null>(
+      'GET',
+      `/v1/web/investors/${encodeURIComponent(id)}/portfolio`,
+      undefined,
+      { ...options },
+    );
   }
 
   async resolveCompany(name: string, hints: CompanyResolveHints = {}): Promise<CompanyCandidate[]> {

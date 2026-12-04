@@ -174,3 +174,22 @@ export type CompanyResolveHints = Omit<Schemas['CompanyResolveRequestDto'], 'nam
 export type CompanyCandidate = Schemas['CompanyCandidateDto'];
 
 export type CompanyResolveData = Schemas['CompanyResolveDataDto'];
+
+export type Investor = Schemas['InvestorDto'];
+
+export type InvestorPortfolioSummary = Schemas['InvestorPortfolioSummaryDto'];
+
+export type InvestorData = Schemas['InvestorDataDto'];
+
+export type InvestorSearchOptions = Schemas['InvestorSearchRequestDto'];
+
+export type InvestorSearchPage = Schemas['InvestorSearchDataDto'];
+
+export type Investment = Schemas['InvestmentDto'];
+
+export type InvestorPortfolioPage = Schemas['InvestorPortfolioDataDto'];
+
+export interface InvestorPortfolioQuery {
+  cursor?: string;
+  limit?: number;
+}
