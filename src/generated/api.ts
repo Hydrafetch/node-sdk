@@ -591,6 +591,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/web/investors/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search investors
+         * @description Find investment firms, and companies that invest, by name or domain and filter by investor type, the stages they back, headquarters country, how recently they invested and how many companies they backed. Sort by portfolio size or latest round, and page through any number of results with the cursor. Costs 1 credit per investor returned; the total count is free.
+         */
+        post: operations["investorsSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web/investors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an investor
+         * @description One investor by its id: name, type, domain, headquarters, founding year and a summary of its portfolio (companies backed, stages, first and latest round). An id that was merged into another investor answers with that investor. Costs 1 credit; an id we do not hold is free.
+         */
+        get: operations["investorsGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web/investors/{id}/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List an investor's portfolio
+         * @description The companies an investor backed, most recent round first, each with how many of its rounds the investor took part in, the stages and the first and latest round dates. Costs 1 credit per 10 companies returned; an id we do not hold is free.
+         */
+        get: operations["investorsPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/web/extract": {
         parameters: {
             query?: never;
@@ -2929,6 +2989,207 @@ export interface components {
         };
         CompanyResolveResponseDto: {
             data: components["schemas"]["CompanyResolveDataDto"];
+        };
+        InvestorSearchRequestDto: {
+            /**
+             * @description Words to find in the investor name, other names or domain.
+             * @example sequoia
+             */
+            query?: string;
+            /**
+             * @description Only the investor at this domain.
+             * @example sequoiacap.com
+             */
+            domain?: string;
+            /**
+             * @description Investor types (any of them).
+             * @example [
+             *       "vc",
+             *       "accelerator"
+             *     ]
+             */
+            types?: ("vc" | "pe" | "cvc" | "growth" | "family_office" | "accelerator" | "syndicate" | "angel_network" | "angel" | "other")[];
+            /**
+             * @description Stages the investor has backed rounds at (any of them), like pre-seed, seed, series-a, series-b, growth.
+             * @example [
+             *       "seed",
+             *       "series-a"
+             *     ]
+             */
+            stages?: string[];
+            /**
+             * @description Headquarters countries as two-letter ISO 3166 codes (any of them).
+             * @example [
+             *       "US",
+             *       "IN"
+             *     ]
+             */
+            countries?: string[];
+            /**
+             * @description Only investors whose most recent round we know of is on or after this date.
+             * @example 2026-01-01
+             */
+            lastInvestedAfter?: string;
+            /**
+             * @description Only investors that backed at least this many companies.
+             * @example 10
+             */
+            minPortfolioSize?: number;
+            /**
+             * @description Order of results: changed (oldest change first, the order to page the whole index in), portfolioSize (most companies backed first) or lastInvested (most recent round first). With a query, results rank by relevance first.
+             * @default changed
+             * @enum {string}
+             */
+            sort?: "changed" | "portfolioSize" | "lastInvested";
+            /**
+             * @description Only investors whose record changed on or after this date.
+             * @example 2026-11-01
+             */
+            since?: string;
+            /** @description The nextCursor from the previous page. Send the same filters and sort with it. */
+            cursor?: string;
+            /**
+             * @description Investors per page. Each investor returned costs 1 credit.
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * @description Also return the number of investors that match across all pages. Free. Above 10,000 it is reported as 10,000 with totalIsLowerBound set.
+             * @example true
+             */
+            includeTotal?: boolean;
+        };
+        InvestorPortfolioSummaryDto: {
+            /**
+             * @description Companies backed, across the rounds we know of.
+             * @example 412
+             */
+            companies: number;
+            /**
+             * @example [
+             *       "seed",
+             *       "series-a",
+             *       "series-b"
+             *     ]
+             */
+            stages: string[];
+            /**
+             * @description Date of the earliest round we know of.
+             * @example 2015-04-02T00:00:00.000Z
+             */
+            firstInvestedAt: string | null;
+            /**
+             * @description Date of the most recent round we know of.
+             * @example 2026-10-28T00:00:00.000Z
+             */
+            lastInvestedAt: string | null;
+        };
+        InvestorDto: {
+            /**
+             * @description Stable id for this investor.
+             * @example 019df869-684f-7e28-ab6f-7ee46b4abebd
+             */
+            id: string;
+            /**
+             * @description investor for an investment firm or fund; company for an operating company that also invests.
+             * @example investor
+             * @enum {string}
+             */
+            kind: "investor" | "company";
+            /** @example Sequoia Capital */
+            name: string | null;
+            /**
+             * @description Other names they go by.
+             * @example [
+             *       "Sequoia"
+             *     ]
+             */
+            aliases: string[];
+            /**
+             * @example vc
+             * @enum {string|null}
+             */
+            type: "vc" | "pe" | "cvc" | "growth" | "family_office" | "accelerator" | "syndicate" | "angel_network" | "angel" | "other" | null;
+            /** @example sequoiacap.com */
+            domain: string | null;
+            description: string | null;
+            headquarters: components["schemas"]["CompanyHeadquartersDto"];
+            /** @example 1972 */
+            foundedYear: number | null;
+            /** @example https://www.linkedin.com/company/sequoia/ */
+            linkedinUrl: string | null;
+            portfolio: components["schemas"]["InvestorPortfolioSummaryDto"];
+            /**
+             * @description When this record last changed.
+             * @example 2026-12-04T10:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        InvestorSearchDataDto: {
+            results: components["schemas"]["InvestorDto"][];
+            /** @description Pass this as cursor for the next page. Null on the last page. */
+            nextCursor: string | null;
+            /**
+             * @description Matches across all pages, when asked for.
+             * @example 640
+             */
+            total?: number;
+            /**
+             * @description True when there are at least this many matches but we stopped counting.
+             * @example false
+             */
+            totalIsLowerBound?: boolean;
+        };
+        InvestorSearchResponseDto: {
+            data: components["schemas"]["InvestorSearchDataDto"];
+        };
+        InvestorDataDto: {
+            investor: components["schemas"]["InvestorDto"];
+        };
+        InvestorResponseDto: {
+            /** @description Null when we hold no investor with this id. A miss is free. */
+            data: components["schemas"]["InvestorDataDto"] | null;
+        };
+        InvestedCompanyDto: {
+            /** @example 019df869-6adc-7a5c-92d5-2ff4cad2603c */
+            id: string;
+            /** @example Stripe */
+            name: string | null;
+            /** @example stripe.com */
+            domain: string | null;
+        };
+        InvestmentDto: {
+            company: components["schemas"]["InvestedCompanyDto"];
+            /**
+             * @description Rounds of this company the investor took part in.
+             * @example 3
+             */
+            rounds: number;
+            /**
+             * @example [
+             *       "seed",
+             *       "series-a"
+             *     ]
+             */
+            stages: string[];
+            /** @example 2019-02-11T00:00:00.000Z */
+            firstInvestedAt: string | null;
+            /** @example 2022-05-12T00:00:00.000Z */
+            lastInvestedAt: string | null;
+        };
+        InvestorPortfolioDataDto: {
+            companies: components["schemas"]["InvestmentDto"][];
+            /** @description Pass this as cursor for the next page. Null on the last page. */
+            nextCursor: string | null;
+            /**
+             * @description Companies in the whole portfolio.
+             * @example 412
+             */
+            total: number;
+        };
+        InvestorPortfolioResponseDto: {
+            /** @description Null when we hold no investor with this id. A miss is free. */
+            data: components["schemas"]["InvestorPortfolioDataDto"] | null;
         };
         ExtractRequestDto: {
             /**
@@ -11101,6 +11362,719 @@ export interface operations {
                      *       "error": {
                      *         "code": "IDEMPOTENCY_IN_PROGRESS",
                      *         "message": "A request with this Idempotency-Key is still running."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The target site did not respond, or we could not read that page. This is a fact about that URL rather than a fault on our side, and retrying it will not change the answer. When details.retryAfterSeconds is present, asking again before then returns this same answer. Nothing was charged. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UPSTREAM_UNREACHABLE",
+                     *         "message": "The origin did not respond to any attempt we made."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace exceeded its per-minute request limit. Read the RateLimit headers, or Retry-After on this response, and retry after the window resets. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying. Prefer this over a fixed backoff. */
+                    "Retry-After"?: number;
+                    /** @description Requests remaining (r) and seconds until the window resets (t). */
+                    RateLimit?: string;
+                    /** @description The quota (q) for your plan and the window it applies over (w), in seconds. */
+                    "RateLimit-Policy"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "TOO_MANY_REQUESTS",
+                     *         "message": "Rate limit exceeded for this workspace and plan."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description Unexpected server error. Nothing was charged. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "Internal server error"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description A dependency needed for the requested formats is unavailable. Safe to retry. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "The summary and json formats are not available."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+        };
+    };
+    investorsSearch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string up to 255 visible characters. Send the same key when you retry a request: for 12 hours a repeat returns the first answer again, with an Idempotent-Replayed: true header, without doing the work or charging a second time. A repeat that arrives while the first is still running gets 409 IDEMPOTENCY_IN_PROGRESS; the same key with a different body gets 409 IDEMPOTENCY_KEY_REUSED. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvestorSearchRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Matching investors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestorSearchResponseDto"];
+                };
+            };
+            /** @description Still running; poll /v1/web/jobs/{id}. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAcceptedDto"];
+                };
+            };
+            /** @description The request body or query failed validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "url must be a valid URL"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The X-API-Key header is missing, malformed, or names a key that no longer exists. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace has no credits left for this request. Nothing was charged and nothing was fetched. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INSUFFICIENT_CREDITS",
+                     *         "message": "Insufficient credits"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The key is valid but the workspace may not make this request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "WORKSPACE_BANNED",
+                     *         "message": "This workspace has been suspended and cannot make API requests."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description No such job, or the id belongs to another workspace. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Job not found"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The Idempotency-Key on this request is still running from an earlier attempt (IDEMPOTENCY_IN_PROGRESS: wait Retry-After seconds and send it again to get the saved answer), or was already used with a different request body (IDEMPOTENCY_KEY_REUSED: use a new key). Nothing was charged. */
+            409: {
+                headers: {
+                    /** @description Seconds to wait before sending the same request again. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_IN_PROGRESS",
+                     *         "message": "A request with this Idempotency-Key is still running."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The target site did not respond, or we could not read that page. This is a fact about that URL rather than a fault on our side, and retrying it will not change the answer. When details.retryAfterSeconds is present, asking again before then returns this same answer. Nothing was charged. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UPSTREAM_UNREACHABLE",
+                     *         "message": "The origin did not respond to any attempt we made."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace exceeded its per-minute request limit. Read the RateLimit headers, or Retry-After on this response, and retry after the window resets. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying. Prefer this over a fixed backoff. */
+                    "Retry-After"?: number;
+                    /** @description Requests remaining (r) and seconds until the window resets (t). */
+                    RateLimit?: string;
+                    /** @description The quota (q) for your plan and the window it applies over (w), in seconds. */
+                    "RateLimit-Policy"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "TOO_MANY_REQUESTS",
+                     *         "message": "Rate limit exceeded for this workspace and plan."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description Unexpected server error. Nothing was charged. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "Internal server error"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description A dependency needed for the requested formats is unavailable. Safe to retry. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "The summary and json formats are not available."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+        };
+    };
+    investorsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The investor id from search. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The investor. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestorResponseDto"];
+                };
+            };
+            /** @description Still running; poll /v1/web/jobs/{id}. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAcceptedDto"];
+                };
+            };
+            /** @description The request body or query failed validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "url must be a valid URL"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The X-API-Key header is missing, malformed, or names a key that no longer exists. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace has no credits left for this request. Nothing was charged and nothing was fetched. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INSUFFICIENT_CREDITS",
+                     *         "message": "Insufficient credits"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The key is valid but the workspace may not make this request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "WORKSPACE_BANNED",
+                     *         "message": "This workspace has been suspended and cannot make API requests."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description No such job, or the id belongs to another workspace. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Job not found"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The target site did not respond, or we could not read that page. This is a fact about that URL rather than a fault on our side, and retrying it will not change the answer. When details.retryAfterSeconds is present, asking again before then returns this same answer. Nothing was charged. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UPSTREAM_UNREACHABLE",
+                     *         "message": "The origin did not respond to any attempt we made."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace exceeded its per-minute request limit. Read the RateLimit headers, or Retry-After on this response, and retry after the window resets. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying. Prefer this over a fixed backoff. */
+                    "Retry-After"?: number;
+                    /** @description Requests remaining (r) and seconds until the window resets (t). */
+                    RateLimit?: string;
+                    /** @description The quota (q) for your plan and the window it applies over (w), in seconds. */
+                    "RateLimit-Policy"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "TOO_MANY_REQUESTS",
+                     *         "message": "Rate limit exceeded for this workspace and plan."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description Unexpected server error. Nothing was charged. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "Internal server error"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description A dependency needed for the requested formats is unavailable. Safe to retry. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "The summary and json formats are not available."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+        };
+    };
+    investorsPortfolio: {
+        parameters: {
+            query?: {
+                /** @description Companies per page. */
+                limit?: number;
+                /** @description The nextCursor from the previous page. */
+                cursor?: unknown;
+            };
+            header?: never;
+            path: {
+                /** @description The investor id from search. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of the portfolio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestorPortfolioResponseDto"];
+                };
+            };
+            /** @description Still running; poll /v1/web/jobs/{id}. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAcceptedDto"];
+                };
+            };
+            /** @description The request body or query failed validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "url must be a valid URL"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The X-API-Key header is missing, malformed, or names a key that no longer exists. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The workspace has no credits left for this request. Nothing was charged and nothing was fetched. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "INSUFFICIENT_CREDITS",
+                     *         "message": "Insufficient credits"
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description The key is valid but the workspace may not make this request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "WORKSPACE_BANNED",
+                     *         "message": "This workspace has been suspended and cannot make API requests."
+                     *       },
+                     *       "meta": {
+                     *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WebError"];
+                };
+            };
+            /** @description No such job, or the id belongs to another workspace. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Job not found"
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
