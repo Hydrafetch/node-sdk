@@ -2497,6 +2497,22 @@ export interface components {
              */
             remoteOnly?: boolean;
             /**
+             * @description true keeps only jobs whose posting says it sponsors a work visa, false only those that say it does not. Jobs that do not say are left out either way.
+             * @example true
+             */
+            visaSponsorship?: boolean;
+            /**
+             * @description Only jobs whose posting asks for at most this many years of experience. Jobs that state no number are left out.
+             * @example 2
+             */
+            maxExperienceYears?: number;
+            /**
+             * @description Only jobs whose posting requires at most this level: none, high_school, associate, bachelor, master or phd. Jobs that state no requirement are left out.
+             * @example bachelor
+             * @enum {string}
+             */
+            maxEducation?: "none" | "high_school" | "associate" | "bachelor" | "master" | "phd";
+            /**
              * @description Only jobs posted in the last N days. A job the board gives no date for counts from when it appeared on a board we were already reading, and is left out when it was already listed the first time we read the company.
              * @example 7
              */
@@ -2567,6 +2583,36 @@ export interface components {
             /** @description Direct apply link, when different. */
             applyUrl: string | null;
             pay: components["schemas"]["JobsIndexPayDto"] | null;
+            /**
+             * @description Level read from the title: intern, junior, senior, lead, manager, director, vp or c-level. Null when the title does not say.
+             * @example senior
+             */
+            seniority: string | null;
+            /**
+             * @description Tools and technologies the title and description name.
+             * @example [
+             *       "Python",
+             *       "PostgreSQL"
+             *     ]
+             */
+            skills: string[];
+            /**
+             * @description onsite, hybrid or remote, when the posting says. Null when it does not.
+             * @example hybrid
+             */
+            workArrangement: string | null;
+            /**
+             * @description Fewest years of experience the posting asks for. Null when it does not say, or only prefers it.
+             * @example 3
+             */
+            experienceYears: number | null;
+            /** @description True when the posting says it sponsors work visas, false when it says it does not. Null when it does not say. */
+            visaSponsorship: boolean | null;
+            /**
+             * @description Lowest education the posting requires: high_school, associate, bachelor, master or phd, or none when it says no degree is needed. Null when it does not say.
+             * @example bachelor
+             */
+            education: string | null;
             /** @description Present when includeDescriptions is true. */
             description?: string | null;
         };
@@ -7438,9 +7484,9 @@ export interface operations {
                 type?: "icon" | "wordmark";
                 theme?: "light" | "dark" | "auto";
                 /** @description Longest edge in pixels. Bounds the placeholder; a stored logo is served as-is. */
-                size?: unknown;
+                size?: number;
                 /** @description Your publishable key. */
-                token: unknown;
+                token: string;
             };
             header?: never;
             path: {
@@ -11950,7 +11996,7 @@ export interface operations {
                 /** @description Companies per page. */
                 limit?: number;
                 /** @description The nextCursor from the previous page. */
-                cursor?: unknown;
+                cursor?: string;
             };
             header?: never;
             path: {
