@@ -1105,12 +1105,13 @@ export interface components {
         };
         BrandBatchDto: {
             /**
+             * @description The domains to resolve, up to 50 in one request.
              * @example [
              *       "stripe.com",
              *       "linear.app"
              *     ]
              */
-            domains?: string[];
+            domains: string[];
         };
         BrandBatchResponseDto: {
             /** @description One entry per requested domain, in the order you sent them. Null where unresolved. */
@@ -1547,6 +1548,7 @@ export interface components {
             mobile?: boolean;
             /** @description Overall time budget for the request, in milliseconds. */
             timeout?: number;
+            /** @description Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region. */
             location?: components["schemas"]["LocationDto"];
             /** @description Extra request headers to send when fetching the page. */
             headers?: {
@@ -1811,6 +1813,7 @@ export interface components {
             mobile?: boolean;
             /** @description Overall time budget for the request, in milliseconds. */
             timeout?: number;
+            /** @description Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region. */
             location?: components["schemas"]["LocationDto"];
             /** @description Extra request headers to send when fetching the page. */
             headers?: {
@@ -2132,6 +2135,7 @@ export interface components {
             mobile?: boolean;
             /** @description Per-page time budget, in milliseconds. */
             timeout?: number;
+            /** @description Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region. */
             location?: components["schemas"]["LocationDto"];
             /** @description Extra request headers to send when fetching each page. */
             headers?: {
@@ -2405,6 +2409,7 @@ export interface components {
              * @example false
              */
             scrapeResults?: boolean;
+            /** @description How to scrape each result when scrapeResults is on. Same options as a single scrape. */
             scrapeOptions?: components["schemas"]["ScrapeOptionsDto"];
             /**
              * @description Restrict results to a recency window relative to now.
@@ -2748,6 +2753,7 @@ export interface components {
              * @example false
              */
             scrapeResults?: boolean;
+            /** @description How to scrape each result when scrapeResults is on. Same options as a single scrape. */
             scrapeOptions?: components["schemas"]["ScrapeOptionsDto"];
         };
         NewsResultItemDto: {
@@ -3502,11 +3508,16 @@ export interface components {
             events?: ("change" | "completed")[];
         };
         CreateMonitorDto: {
-            /** @example Competitor pricing */
+            /**
+             * @description A name to tell this monitor apart from your others.
+             * @example Competitor pricing
+             */
             name: string;
+            /** @description How often the monitor checks. */
             schedule: components["schemas"]["MonitorScheduleDto"];
             /** @description What to watch, up to 10 targets: pages, a whole site, or a search. */
             targets: (components["schemas"]["MonitorPagesTargetDto"] | components["schemas"]["MonitorSiteTargetDto"] | components["schemas"]["MonitorSearchTargetDto"])[];
+            /** @description Register a callback to be notified of changes instead of polling. */
             webhook?: components["schemas"]["MonitorWebhookDto"];
             /**
              * @description How many days of check history to keep.
@@ -3711,11 +3722,16 @@ export interface components {
             data: components["schemas"]["MonitorResponseDto"][];
         };
         UpdateMonitorDto: {
-            /** @example Competitor pricing */
+            /**
+             * @description A name to tell this monitor apart from your others.
+             * @example Competitor pricing
+             */
             name?: string;
+            /** @description How often the monitor checks. */
             schedule?: components["schemas"]["MonitorScheduleDto"];
             /** @description What to watch, up to 10 targets: pages, a whole site, or a search. */
             targets?: (components["schemas"]["MonitorPagesTargetDto"] | components["schemas"]["MonitorSiteTargetDto"] | components["schemas"]["MonitorSearchTargetDto"])[];
+            /** @description Register a callback to be notified of changes instead of polling. */
             webhook?: components["schemas"]["MonitorWebhookDto"];
             /**
              * @description How many days of check history to keep.
