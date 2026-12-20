@@ -2396,7 +2396,7 @@ export interface components {
         SearchRequestDto: {
             /**
              * @description What to search the web for.
-             * @example best open source vector databases
+             * @example rate limit an http api in go
              */
             query: string;
             /**
@@ -2441,17 +2441,17 @@ export interface components {
         SearchResultItemDto: {
             /**
              * @description The result title.
-             * @example Best open source vector databases
+             * @example How to Rate Limit HTTP Requests in Go
              */
             title: string;
             /**
              * @description The result URL.
-             * @example https://example.com/vector-databases
+             * @example https://example.com/blog/rate-limit-http-requests-go
              */
             url: string;
             /**
              * @description A short snippet describing the result.
-             * @example A rundown of the leading open source vector databases and how they compare.
+             * @example A token bucket per client in front of your handlers, with the standard library only.
              */
             snippet: string;
             /**
@@ -2459,13 +2459,18 @@ export interface components {
              * @example 1
              */
             rank: number;
+            /**
+             * @description When the page was published, as the search engine dated it: exact when it gives a date, otherwise worked out from a stated age such as 2 days ago. Null when the engine gives no date.
+             * @example 2026-11-02T00:00:00.000Z
+             */
+            publishedAt: string | null;
             /** @description The scraped page for this result, or null when scraping is off or unavailable. */
             data: components["schemas"]["WebScrapeDataDto"] | null;
         };
         SearchResultDto: {
             /**
              * @description The query you searched.
-             * @example best open source vector databases
+             * @example rate limit an http api in go
              */
             query: string;
             /**
@@ -3425,7 +3430,7 @@ export interface components {
         MonitorSearchTargetDto: {
             /**
              * @description What to search the web for.
-             * @example best open source vector databases
+             * @example rate limit an http api in go
              */
             query: string;
             /**
@@ -3624,7 +3629,7 @@ export interface components {
         MonitorSearchTargetResponseDto: {
             /**
              * @description What to search the web for.
-             * @example best open source vector databases
+             * @example rate limit an http api in go
              */
             query: string;
             /**
