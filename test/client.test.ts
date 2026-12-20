@@ -175,10 +175,23 @@ describe('errors', () => {
 describe('jobs', () => {
   it('says which URLs a batch skipped as malformed', async () => {
     const fetchImpl = mockFetch(() =>
-      jsonResponse({ batchId: 'b_1', status: 'queued', invalidUrls: ['htps//a'] }, 201),
+      jsonResponse(
+        {
+          batchId: 'b_1',
+          status: 'queued',
+          invalidUrls: ['htps//a'],
+          meta: { requestId: 'r_1', creditsUsed: 0 },
+        },
+        201,
+      ),
     );
     const accepted = await clientWith(fetchImpl).submitBatch(['https://a.example', 'htps//a']);
-    expect(accepted).toEqual({ batchId: 'b_1', status: 'queued', invalidUrls: ['htps//a'] });
+    expect(accepted).toEqual({
+      batchId: 'b_1',
+      status: 'queued',
+      invalidUrls: ['htps//a'],
+      meta: { requestId: 'r_1', creditsUsed: 0 },
+    });
   });
 
   it('cancels a crawl or a batch with a DELETE on its id', async () => {

@@ -828,6 +828,7 @@ export interface components {
                 [key: string]: unknown;
             };
             error?: components["schemas"]["CallJobErrorDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         BrandNaicsSectorDto: {
             /** @example 52 */
@@ -1033,6 +1034,7 @@ export interface components {
         BrandResponseDto: {
             /** @description Null when the domain could not be resolved at all. Unresolved domains are free. */
             data: components["schemas"]["WebBrandDataDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         CallAcceptedDto: {
             /** @example 019f3c09-6fae-740f-9257-10c2b6af7f43 */
@@ -1047,6 +1049,7 @@ export interface components {
              * @example /v1/web/jobs/019f3c09-6fae-740f-9257-10c2b6af7f43
              */
             poll: string;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         LogoDescriptionDto: {
             /** @example stripe.com */
@@ -1077,6 +1080,7 @@ export interface components {
         BrandLogoResponseDto: {
             /** @description Null when we hold no mark for the domain. A domain with no logo is free. */
             data: components["schemas"]["LogoDescriptionDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         BrandSearchResultDto: {
             /** @example stripe.com */
@@ -1102,6 +1106,7 @@ export interface components {
         };
         BrandSearchResponseDto: {
             data: components["schemas"]["WebBrandSearchDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         BrandBatchDto: {
             /**
@@ -1116,6 +1121,7 @@ export interface components {
         BrandBatchResponseDto: {
             /** @description One entry per requested domain, in the order you sent them. Null where unresolved. */
             data: components["schemas"]["WebBrandDataDto"][] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         StyleguideWebfontDto: {
             /**
@@ -1464,6 +1470,7 @@ export interface components {
         StyleguideResponseDto: {
             /** @description Null when the domain could not be rendered. An unresolved domain is free. */
             data: components["schemas"]["WebStyleguideDataDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         LocationDto: {
             /**
@@ -1755,6 +1762,7 @@ export interface components {
         };
         ScrapeResponseDto: {
             data: components["schemas"]["WebScrapeDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         ScrapeFormatRequestDto: {
             /**
@@ -1842,6 +1850,7 @@ export interface components {
             data?: components["schemas"]["WebScrapeDataDto"];
             /** @description Present when the job failed. */
             error?: string;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         ImagesRequestDto: {
             /**
@@ -1890,6 +1899,7 @@ export interface components {
         };
         ImagesResponseDto: {
             data: components["schemas"]["WebImagesDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         ScreenshotRequestDto: {
             /**
@@ -1968,6 +1978,7 @@ export interface components {
         };
         ScreenshotResponseDto: {
             data: components["schemas"]["WebScreenshotDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         MapRequestDto: {
             /**
@@ -2068,6 +2079,7 @@ export interface components {
         };
         MapResponseDto: {
             data: components["schemas"]["MapResultDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         WebhookDto: {
             /**
@@ -2219,6 +2231,7 @@ export interface components {
              * @enum {string}
              */
             status: "queued";
+            meta: components["schemas"]["WebResponseMeta"];
         };
         BatchRequestDto: {
             /**
@@ -2253,6 +2266,7 @@ export interface components {
              *     ]
              */
             invalidUrls?: string[];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         CrawlPageResultDto: {
             /**
@@ -2355,6 +2369,7 @@ export interface components {
         };
         CrawlStatusEnvelopeDto: {
             data: components["schemas"]["CrawlStatusPageDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         WebhookDeliveryDto: {
             /** @example 019f3c09-6fae-740f-9257-10c2b6af7f43 */
@@ -2392,6 +2407,7 @@ export interface components {
         };
         WebhookDeliveriesResponseDto: {
             deliveries: components["schemas"]["WebhookDeliveryDto"][];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         SearchRequestDto: {
             /**
@@ -2484,6 +2500,7 @@ export interface components {
         };
         SearchResponseDto: {
             data: components["schemas"]["SearchResultDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         JobsIndexSearchRequestDto: {
             /**
@@ -2628,6 +2645,7 @@ export interface components {
         };
         JobsIndexSearchResponseDto: {
             data: components["schemas"]["JobsIndexJobDto"][];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         JobsIndexChangesRequestDto: {
             /**
@@ -2709,6 +2727,7 @@ export interface components {
         };
         JobsIndexChangesResponseDto: {
             data: components["schemas"]["JobsIndexCompanyChangesDto"][];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         NewsRequestDto: {
             /**
@@ -2807,6 +2826,7 @@ export interface components {
         };
         NewsResponseDto: {
             data: components["schemas"]["NewsResultDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         CompanyFieldSourceDto: {
             /**
@@ -2915,6 +2935,7 @@ export interface components {
         CompanyResponseDto: {
             /** @description Null when we could not find the company. A miss is free. */
             data: components["schemas"]["CompanyDataDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         CompanySearchRequestDto: {
             /**
@@ -3001,6 +3022,7 @@ export interface components {
         };
         CompanySearchResponseDto: {
             data: components["schemas"]["CompanySearchDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         CompanyResolveRequestDto: {
             /**
@@ -3046,6 +3068,7 @@ export interface components {
         };
         CompanyResolveResponseDto: {
             data: components["schemas"]["CompanyResolveDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         InvestorSearchRequestDto: {
             /**
@@ -3199,6 +3222,7 @@ export interface components {
         };
         InvestorSearchResponseDto: {
             data: components["schemas"]["InvestorSearchDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         InvestorDataDto: {
             investor: components["schemas"]["InvestorDto"];
@@ -3206,6 +3230,7 @@ export interface components {
         InvestorResponseDto: {
             /** @description Null when we hold no investor with this id. A miss is free. */
             data: components["schemas"]["InvestorDataDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         InvestedCompanyDto: {
             /** @example 019df869-6adc-7a5c-92d5-2ff4cad2603c */
@@ -3247,6 +3272,7 @@ export interface components {
         InvestorPortfolioResponseDto: {
             /** @description Null when we hold no investor with this id. A miss is free. */
             data: components["schemas"]["InvestorPortfolioDataDto"] | null;
+            meta: components["schemas"]["WebResponseMeta"];
         };
         ExtractRequestDto: {
             /**
@@ -3340,6 +3366,7 @@ export interface components {
         };
         ExtractResponseDto: {
             data: components["schemas"]["ExtractResultDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         MonitorPagesTargetDto: {
             /**
@@ -3722,9 +3749,11 @@ export interface components {
         };
         MonitorEnvelopeDto: {
             data: components["schemas"]["MonitorResponseDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         MonitorListDto: {
             data: components["schemas"]["MonitorResponseDto"][];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         UpdateMonitorDto: {
             /**
@@ -3755,8 +3784,13 @@ export interface components {
              */
             status?: "active" | "paused";
         };
+        MonitorCheckSummaryEnvelopeDto: {
+            data: components["schemas"]["MonitorCheckSummaryDto"];
+            meta: components["schemas"]["WebResponseMeta"];
+        };
         MonitorCheckListDto: {
             data: components["schemas"]["MonitorCheckSummaryDto"][];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         MonitorJudgeDto: {
             /** @description Whether the change matched the target's goal. */
@@ -3809,6 +3843,7 @@ export interface components {
         };
         MonitorCheckEnvelopeDto: {
             data: components["schemas"]["MonitorCheckResponseDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         ResultFeedbackDto: {
             /**
@@ -3838,6 +3873,7 @@ export interface components {
         };
         ResultFeedbackResponseDto: {
             data: components["schemas"]["ResultFeedbackDataDto"];
+            meta: components["schemas"]["WebResponseMeta"];
         };
         WebErrorBody: {
             /**
@@ -3872,6 +3908,19 @@ export interface components {
             success: false;
             error: components["schemas"]["WebErrorBody"];
             meta: components["schemas"]["WebErrorMeta"];
+        };
+        /** @description Every successful response carries this next to its data. */
+        WebResponseMeta: {
+            /**
+             * @description The id of this request, the same as the X-Request-Id header. Quote it when contacting support.
+             * @example 019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c
+             */
+            requestId: string;
+            /**
+             * @description Credits this request charged. Work that runs on after the answer, such as a crawl or a call answered with 202, is charged when it finishes, and its result carries its own meta.
+             * @example 1
+             */
+            creditsUsed: number;
         };
     };
     responses: never;
@@ -13627,7 +13676,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MonitorCheckSummaryDto"];
+                    "application/json": components["schemas"]["MonitorCheckSummaryEnvelopeDto"];
                 };
             };
             /** @description The request body or query failed validation. */

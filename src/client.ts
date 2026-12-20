@@ -458,6 +458,7 @@ export class Hydrafetch {
       batchId,
       status: res.status ?? 'queued',
       ...(res.invalidUrls?.length ? { invalidUrls: res.invalidUrls } : {}),
+      meta: res.meta ?? { requestId: this.lastRequestId ?? '', creditsUsed: 0 },
     };
   }
 
