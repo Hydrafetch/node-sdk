@@ -339,11 +339,6 @@ export class Hydrafetch {
     return this.request('POST', '/v1/web/scrape', { url, ...options });
   }
 
-  async markdown(url: string, options: Omit<ScrapeOptions, 'formats'> = {}): Promise<string> {
-    const page = await this.scrape(url, { ...options, formats: ['markdown'] });
-    return page.markdown;
-  }
-
   rateResult(input: RateResultInput): Promise<RateResultResponse> {
     return this.request<RateResultResponse>('POST', '/v1/web/feedback', input);
   }

@@ -58,8 +58,6 @@ const b = await hf.scrape(url, { formats: ['html'] });  // b.html is string, b.m
 | `json` | `json` | schema-shaped JSON, see `jsonOptions` |
 | `brand` | `brand` | the site's brand record |
 
-`hf.markdown(url)` returns the Markdown string directly.
-
 ## Structured extraction
 
 ```ts
@@ -394,7 +392,6 @@ const hf = new Hydrafetch({
 | Method | Returns | Credits |
 | --- | --- | --- |
 | `scrape(url, options?)` | `ScrapeResult` | 1 |
-| `markdown(url, options?)` | `string` | 1 |
 | `map(url, options?)` | `MapResult` | 1 |
 | `search(query, options?)` | `SearchResult` | 1 + 1 per scraped result |
 | `news(query, options?)` | `NewsResult` | 1 + 1 per article read; free when empty |

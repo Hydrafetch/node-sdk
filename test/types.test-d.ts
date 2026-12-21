@@ -28,9 +28,4 @@ async function extractIsAnEnvelope() {
   return price;
 }
 
-async function convenienceReturnsAString() {
-  const s: string = await hf.markdown('u');
-  return s;
-}
-
-export { formatsNarrowTheResult, jobsExposePagesNotData, extractIsAnEnvelope, convenienceReturnsAString };
+export { formatsNarrowTheResult, jobsExposePagesNotData, extractIsAnEnvelope };
