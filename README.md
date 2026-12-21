@@ -52,6 +52,7 @@ const b = await hf.scrape(url, { formats: ['html'] });  // b.html is string, b.m
 | `html` | `html` | rendered HTML |
 | `rawHtml` | `rawHtml` | the untouched response body |
 | `links` | `links` | every link on the page |
+| `images` | `images` | every image with its alt text and size |
 | `structured` | `structured` | the page's own JSON-LD and microdata |
 | `summary` | `summary` | a short summary |
 | `json` | `json` | schema-shaped JSON, see `jsonOptions` |
@@ -313,10 +314,9 @@ A page read costs 1 credit, a site costs 1 per check plus 1 per new page read, a
 ## Brand data
 
 ```ts
-await hf.brand('stripe.com');                                 // logos, colours, fonts, socials
-await hf.logo('stripe.com', { theme: 'dark', type: 'icon' }); // one asset
-await hf.styleguide('stripe.com');                            // computed design system
-await hf.styleguide('https://stripe.com/pricing', { maxAge: 0 }); // one page, read fresh
+await hf.brand('stripe.com');                                          // logos, colours, fonts, socials
+await hf.brand('stripe.com', { include: ['styleguide'] });             // plus the computed design system
+await hf.brand('stripe.com', { include: ['styleguide'], maxAge: 0 });  // read the design system fresh
 ```
 
 For logos in a browser use [`@hydrafetch/client-sdk`](https://github.com/Hydrafetch/client-sdk) or [`@hydrafetch/react`](https://github.com/Hydrafetch/react-sdk) with a publishable key. Those bill against logo pulls rather than credits.
@@ -407,12 +407,8 @@ const hf = new Hydrafetch({
 | `getInvestor(id)` | `InvestorData`, or `null` when not found | 1 per investor found |
 | `investorPortfolio(id, { cursor?, limit? })` | `InvestorPortfolioPage` (`companies`, `nextCursor`, `total`), or `null` | 1 per 10 companies returned |
 | `extract(urls, options?)` | `ExtractResult<T>` | 5 per URL |
-| `brand(domain)` | `BrandResult`, or `null` when the domain cannot be resolved | 5 |
-| `logo(domain, options?)` | `LogoResult`, or `null` | 1 |
-| `styleguide(domainOrUrl, options?)` | `StyleguideResult`, or `null` | 10 |
+| `brand(domain, options?)` | `BrandResult`, or `null` when the domain cannot be resolved | 5, or 15 with the styleguide |
 | `screenshot(url, options?)` | `ScreenshotResult` | 5 |
-| `images(url)` | `ImagesResult` | 1 |
-| `links(url, options?)` | `ScrapeResult<'links'>` | 1 |
 | `crawlAndWait(url, options?, wait?)` | `JobResult` | 1 per page |
 | `batchAndWait(urls, options?, wait?)` | `JobResult` | 1 per page |
 | `startCrawl(url, options?)` | `string` | 1 per page |

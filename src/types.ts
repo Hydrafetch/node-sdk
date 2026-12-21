@@ -81,26 +81,15 @@ export type JobStatus = JobResult['status'];
 
 export type JobPage = Schemas['CrawlPageResultDto'];
 
-export type BrandOptions = Omit<operations['brandLogo']['parameters']['query'], 'domain'>;
+export type BrandOptions = Omit<operations['brandGet']['parameters']['query'], 'domain'>;
 
 export type BrandResult = Schemas['WebBrandDataDto'];
-
-export type LogoResult = Schemas['LogoDescriptionDto'];
-
-export type StyleguideOptions = Omit<
-  NonNullable<operations['styleguideGet']['parameters']['query']>,
-  'domain' | 'url'
->;
-
-export type StyleguideResult = Schemas['WebStyleguideDataDto'];
 
 export type ScreenshotOptions = Omit<Schemas['ScreenshotRequestDto'], 'url'>;
 
 export type ScreenshotResult = Schemas['WebScreenshotDataDto'];
 
 export type PageImage = Schemas['WebImageDto'];
-
-export type ImagesResult = Schemas['WebImagesDataDto'];
 
 export interface WaitOptions {
   timeoutMs?: number;

@@ -75,6 +75,14 @@ describe('request shaping', () => {
     });
   });
 
+  it('accepts the images format and types the page images', async () => {
+    const images = [{ src: 'https://example.com/a.png', alt: 'a', width: 10, height: 20 }];
+    const fetchImpl = mockFetch(() => jsonResponse({ success: true, data: { images } }));
+    const page = await clientWith(fetchImpl).scrape('https://example.com', { formats: ['images'] });
+    expect(bodyOf(fetchImpl).formats).toEqual(['images']);
+    expect(page.images[0]?.src).toBe('https://example.com/a.png');
+  });
+
   it('wraps a single extract url into an array', async () => {
     const fetchImpl = mockFetch(() => jsonResponse({ success: true, data: {} }));
     await clientWith(fetchImpl).extract('https://example.com', { prompt: 'price' });
@@ -96,23 +104,27 @@ describe('request shaping', () => {
 
   it('sends GET query parameters rather than a body for brand lookups', async () => {
     const fetchImpl = mockFetch(() => jsonResponse({ success: true, data: {} }));
-    await clientWith(fetchImpl).logo('stripe.com', { theme: 'dark' });
+    await clientWith(fetchImpl).brand('stripe.com');
     const { url, init } = callAt(fetchImpl);
+    expect(url).toContain('/v1/web/brand?');
     expect(url).toContain('domain=stripe.com');
-    expect(url).toContain('theme=dark');
+    expect(url).not.toContain('include=');
     expect(init.body).toBeUndefined();
   });
 
-  it('reads a styleguide for a domain or for one page, fresh when asked', async () => {
+  it('asks for the styleguide with a single include value and a maxAge', async () => {
+    const fetchImpl = mockFetch(() => jsonResponse({ success: true, data: { styleguide: null } }));
+    await clientWith(fetchImpl).brand('stripe.com', { include: ['styleguide'], maxAge: 0 });
+    const params = new URL(callAt(fetchImpl).url).searchParams;
+    expect(params.getAll('include')).toEqual(['styleguide']);
+    expect(params.get('maxAge')).toBe('0');
+    expect(params.get('domain')).toBe('stripe.com');
+  });
+
+  it('sends an array query parameter as repeated keys', async () => {
     const fetchImpl = mockFetch(() => jsonResponse({ success: true, data: {} }));
-    const hf = clientWith(fetchImpl);
-    await hf.styleguide('stripe.com');
-    await hf.styleguide('https://stripe.com/pricing', { maxAge: 0 });
-    expect(callAt(fetchImpl, 0).url).toContain('domain=stripe.com');
-    const page = callAt(fetchImpl, 1).url;
-    expect(page).toContain('url=https%3A%2F%2Fstripe.com%2Fpricing');
-    expect(page).toContain('maxAge=0');
-    expect(page).not.toContain('domain=');
+    await clientWith(fetchImpl).brand('stripe.com', { include: ['styleguide', 'styleguide'] });
+    expect(new URL(callAt(fetchImpl).url).searchParams.getAll('include')).toEqual(['styleguide', 'styleguide']);
   });
 });
 

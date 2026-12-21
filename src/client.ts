@@ -29,9 +29,7 @@ import type {
   ExtractSchema,
   Format,
   HiringChangesOptions,
-  ImagesResult,
   JobResult,
-  LogoResult,
   MapOptions,
   MapResult,
   NewsOptions,
@@ -47,8 +45,6 @@ import type {
   SearchOptions,
   SearchResult,
   StatusPage,
-  StyleguideOptions,
-  StyleguideResult,
   WaitOptions,
   ZodLike,
 } from './types.js';
@@ -263,7 +259,11 @@ export class Hydrafetch {
     const url = new URL(this.baseUrl + path);
     for (const [k, v] of Object.entries(query ?? {})) {
       if (v === undefined || v === null) continue;
-      url.searchParams.set(k, String(v));
+      if (Array.isArray(v)) {
+        for (const item of v) url.searchParams.append(k, String(item));
+      } else {
+        url.searchParams.set(k, String(v));
+      }
     }
 
     let lastError: HydrafetchError | undefined;
@@ -388,35 +388,12 @@ export class Hydrafetch {
     });
   }
 
-  brand(domain: string): Promise<BrandResult | null> {
-    return this.request<BrandResult | null>('GET', '/v1/web/brand', undefined, { domain });
-  }
-
-  logo(domain: string, options: BrandOptions = {}): Promise<LogoResult | null> {
-    return this.request<LogoResult | null>('GET', '/v1/web/brand/logo', undefined, { domain, ...options });
-  }
-
-  styleguide(
-    domainOrUrl: string,
-    options: StyleguideOptions = {},
-  ): Promise<StyleguideResult | null> {
-    const target = /^https?:\/\//i.test(domainOrUrl) ? { url: domainOrUrl } : { domain: domainOrUrl };
-    return this.request<StyleguideResult | null>('GET', '/v1/web/styleguide', undefined, {
-      ...target,
-      ...options,
-    });
+  brand(domain: string, options: BrandOptions = {}): Promise<BrandResult | null> {
+    return this.request<BrandResult | null>('GET', '/v1/web/brand', undefined, { domain, ...options });
   }
 
   screenshot(url: string, options: ScreenshotOptions = {}): Promise<ScreenshotResult> {
     return this.request<ScreenshotResult>('POST', '/v1/web/screenshot', { url, ...options });
-  }
-
-  images(url: string, options: { maxAge?: number } = {}): Promise<ImagesResult> {
-    return this.request<ImagesResult>('POST', '/v1/web/images', { url, ...options });
-  }
-
-  links(url: string, options: Omit<ScrapeOptions, 'formats'> = {}): Promise<ScrapeResult<'links'>> {
-    return this.request<ScrapeResult<'links'>>('POST', '/v1/web/links', { url, ...options });
   }
 
   async startCrawl(url: string, options: CrawlOptions = {}): Promise<string> {
