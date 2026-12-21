@@ -814,6 +814,11 @@ export interface components {
              * @example 503
              */
             status: number;
+            /**
+             * @example {
+             *       "url": "https://example.com"
+             *     }
+             */
             details?: {
                 [key: string]: unknown;
             };
@@ -821,9 +826,20 @@ export interface components {
         CallJobStateDto: {
             /** @example 019f3c09-6fae-740f-9257-10c2b6af7f43 */
             jobId: string;
-            /** @enum {string} */
+            /**
+             * @example completed
+             * @enum {string}
+             */
             status: "running" | "completed" | "failed";
-            /** @description When completed: exactly the body the call returns when it answers in time. */
+            /**
+             * @description When completed: exactly the body the call returns when it answers in time.
+             * @example {
+             *       "data": {
+             *         "url": "https://example.com",
+             *         "markdown": "# Example Domain"
+             *       }
+             *     }
+             */
             result?: {
                 [key: string]: unknown;
             };
@@ -988,7 +1004,12 @@ export interface components {
              * @example stripe.co.uk
              */
             queriedDomain?: string;
-            /** @description Only when this brand is known by more than its canonical domain. */
+            /**
+             * @description Only when this brand is known by more than its canonical domain.
+             * @example [
+             *       "stripe.dev"
+             *     ]
+             */
             aliases?: string[];
             /** @example Stripe */
             name: string | null;
@@ -1024,7 +1045,19 @@ export interface components {
              * @example 2010
              */
             foundedYear?: number;
-            /** @description Per-field provenance, keyed by field name. Lets you tell "their markup says this" from "a model guessed this". */
+            /**
+             * @description Per-field provenance, keyed by field name. Lets you tell "their markup says this" from "a model guessed this".
+             * @example {
+             *       "name": {
+             *         "source": "declared",
+             *         "confidence": 1
+             *       },
+             *       "colors": {
+             *         "source": "harvested",
+             *         "confidence": 0.9
+             *       }
+             *     }
+             */
             sources: {
                 [key: string]: components["schemas"]["BrandFieldProvenanceDto"];
             };
@@ -1129,7 +1162,13 @@ export interface components {
              * @enum {string}
              */
             type: "google" | "custom";
-            /** @description Weight to file URL on the site's own servers, for a family that has no public source. The files are licensed to the site, so check the licence before linking to them. Empty for a Google family: use `stylesheet` instead. */
+            /**
+             * @description Weight to file URL on the site's own servers, for a family that has no public source. The files are licensed to the site, so check the licence before linking to them. Empty for a Google family: use `stylesheet` instead.
+             * @example {
+             *       "400": "https://b.stripecdn.com/fonts/Sohne-Buch.woff2",
+             *       "600": "https://b.stripecdn.com/fonts/Sohne-Halbfett.woff2"
+             *     }
+             */
             files: {
                 [key: string]: string;
             };
@@ -1322,7 +1361,13 @@ export interface components {
             lineHeight?: number;
             /** @example normal */
             letterSpacing?: string;
-            /** @description The rest of the declared stack, for rendering before the webfont arrives. */
+            /**
+             * @description The rest of the declared stack, for rendering before the webfont arrives.
+             * @example [
+             *       "system-ui",
+             *       "sans-serif"
+             *     ]
+             */
             fallbacks?: string[];
         };
         StyleguideFontUsageDto: {
@@ -1406,17 +1451,42 @@ export interface components {
             components?: components["schemas"]["StyleguideComponentsDto"];
             colors: components["schemas"]["StyleguideColorDto"][];
             typography: components["schemas"]["StyleguideFontDto"][];
-            /** @description Keyed by family name. */
+            /**
+             * @description Keyed by family name.
+             * @example {
+             *       "sohne-var": {
+             *         "type": "custom",
+             *         "files": {
+             *           "400": "https://b.stripecdn.com/fonts/Sohne-Buch.woff2"
+             *         }
+             *       }
+             *     }
+             */
             webfonts?: {
                 [key: string]: components["schemas"]["StyleguideWebfontDto"];
             };
             fontUsage?: components["schemas"]["StyleguideFontUsageDto"][];
             radius?: components["schemas"]["StyleguideRadiusDto"];
-            /** @description Keyed by size, for example `sm`, `md`, `lg`. */
+            /**
+             * @description Keyed by size, for example `sm`, `md`, `lg`.
+             * @example {
+             *       "sm": "0 1px 2px rgba(0, 0, 0, 0.06)",
+             *       "md": "0 4px 12px rgba(0, 0, 0, 0.08)"
+             *     }
+             */
             shadows?: {
                 [key: string]: string;
             };
-            /** @description Keyed by step, for example `xs` through `xl`. */
+            /**
+             * @description Keyed by step, for example `xs` through `xl`.
+             * @example {
+             *       "xs": "4px",
+             *       "sm": "8px",
+             *       "md": "16px",
+             *       "lg": "24px",
+             *       "xl": "32px"
+             *     }
+             */
             spacing?: {
                 [key: string]: string;
             };
@@ -1676,9 +1746,20 @@ export interface components {
             blocked: boolean;
         };
         WebLinksDto: {
-            /** @description Links pointing to the same site. */
+            /**
+             * @description Links pointing to the same site.
+             * @example [
+             *       "https://example.com/about",
+             *       "https://example.com/blog"
+             *     ]
+             */
             internal: string[];
-            /** @description Links pointing to other sites. */
+            /**
+             * @description Links pointing to other sites.
+             * @example [
+             *       "https://www.iana.org/help/example-domains"
+             *     ]
+             */
             external: string[];
         };
         WebStructuredEntityDto: {
@@ -1692,7 +1773,16 @@ export interface components {
              * @enum {string}
              */
             source: "json-ld" | "microdata" | "opengraph";
-            /** @description The entity's properties, as published. */
+            /**
+             * @description The entity's properties, as published.
+             * @example {
+             *       "name": "Widget Pro",
+             *       "offers": {
+             *         "price": "49.00",
+             *         "priceCurrency": "USD"
+             *       }
+             *     }
+             */
             properties: {
                 [key: string]: unknown;
             };
@@ -1700,13 +1790,49 @@ export interface components {
         WebStructuredDataDto: {
             /** @description The page's own structured data, normalised into one deduplicated list of typed entities. */
             entities: components["schemas"]["WebStructuredEntityDto"][];
-            /** @description Raw JSON-LD blocks, as found on the page. */
+            /**
+             * @description Raw JSON-LD blocks, as found on the page.
+             * @example [
+             *       {
+             *         "@context": "https://schema.org",
+             *         "@type": "Product",
+             *         "name": "Widget Pro"
+             *       }
+             *     ]
+             */
             jsonLd: Record<string, never>[];
-            /** @description Raw microdata items. */
+            /**
+             * @description Raw microdata items.
+             * @example [
+             *       {
+             *         "type": [
+             *           "https://schema.org/Product"
+             *         ],
+             *         "properties": {
+             *           "name": [
+             *             "Widget Pro"
+             *           ]
+             *         }
+             *       }
+             *     ]
+             */
             microdata: Record<string, never>[];
-            /** @description Raw OpenGraph/Twitter-card tags. */
+            /**
+             * @description Raw OpenGraph/Twitter-card tags.
+             * @example [
+             *       {
+             *         "og:title": "Widget Pro",
+             *         "og:type": "product"
+             *       }
+             *     ]
+             */
             opengraph: Record<string, never>[];
-            /** @description Names of embedded framework app-state blocks detected on the page. */
+            /**
+             * @description Names of embedded framework app-state blocks detected on the page.
+             * @example [
+             *       "__NEXT_DATA__"
+             *     ]
+             */
             appState: string[];
         };
         WebScrapeDataDto: {
@@ -1735,25 +1861,49 @@ export interface components {
              * @example false
              */
             cached: boolean;
-            /** @description Set when the page was returned with a caveat (e.g. partial content). */
+            /**
+             * @description Set when the page was returned with a caveat (e.g. partial content).
+             * @example The page returned little usable content; the result was not cached and can be retried.
+             */
             warning?: string;
             metadata: components["schemas"]["WebScrapeMetadataDto"];
             usage?: components["schemas"]["WebUsageDto"];
             /** @description Per-page extraction quality signals. */
             quality?: components["schemas"]["WebQualityDto"];
-            /** @description Clean Markdown of the main content. Returned when `markdown` is requested. */
+            /**
+             * @description Clean Markdown of the main content. Returned when `markdown` is requested.
+             * @example # Example Domain
+             *
+             *     This domain is for use in documentation examples without needing permission.
+             */
             markdown?: string;
-            /** @description Cleaned main-content HTML. Returned when `html` is requested. */
+            /**
+             * @description Cleaned main-content HTML. Returned when `html` is requested.
+             * @example <h1>Example Domain</h1>
+             *     <p>This domain is for use in documentation examples without needing permission.</p>
+             */
             html?: string;
-            /** @description The unmodified page HTML. Returned when `rawHtml` is requested. */
+            /**
+             * @description The unmodified page HTML. Returned when `rawHtml` is requested.
+             * @example <!doctype html><html><head><title>Example Domain</title></head><body><h1>Example Domain</h1><p>This domain is for use in documentation examples without needing permission.</p></body></html>
+             */
             rawHtml?: string;
             /** @description Returned when `links` is requested. */
             links?: components["schemas"]["WebLinksDto"];
             /** @description Returned when `structured` is requested. */
             structured?: components["schemas"]["WebStructuredDataDto"];
-            /** @description A concise factual summary. Returned when `summary` is requested (LLM-backed). */
+            /**
+             * @description A concise factual summary. Returned when `summary` is requested (LLM-backed).
+             * @example Example Domain is a placeholder site kept for use in documentation examples.
+             */
             summary?: string;
-            /** @description Schema-shaped JSON. Returned when `json` is requested (LLM-backed). */
+            /**
+             * @description Schema-shaped JSON. Returned when `json` is requested (LLM-backed).
+             * @example {
+             *       "title": "Example Domain",
+             *       "purpose": "documentation examples"
+             *     }
+             */
             json?: {
                 [key: string]: unknown;
             };
@@ -1848,7 +1998,10 @@ export interface components {
             status: "waiting" | "active" | "completed" | "failed";
             /** @description Present when completed. */
             data?: components["schemas"]["WebScrapeDataDto"];
-            /** @description Present when the job failed. */
+            /**
+             * @description Present when the job failed.
+             * @example The page did not answer within the time budget.
+             */
             error?: string;
             meta: components["schemas"]["WebResponseMeta"];
         };
@@ -2118,44 +2271,97 @@ export interface components {
              *     ]
              */
             formats?: ("markdown" | "html" | "rawHtml" | "links" | "structured")[];
-            /** @description Return only the main content, dropping boilerplate. Default true. */
+            /**
+             * @description Return only the main content, dropping boilerplate. Default true.
+             * @example true
+             */
             onlyMainContent?: boolean;
-            /** @description CSS selectors to keep. */
+            /**
+             * @description CSS selectors to keep.
+             * @example [
+             *       "article",
+             *       ".pricing"
+             *     ]
+             */
             includeTags?: string[];
-            /** @description CSS selectors to strip before extraction. */
+            /**
+             * @description CSS selectors to strip before extraction.
+             * @example [
+             *       "nav",
+             *       "footer"
+             *     ]
+             */
             excludeTags?: string[];
-            /** @description Strip inline base64 images. Default true. */
+            /**
+             * @description Strip inline base64 images. Default true.
+             * @example true
+             */
             removeBase64Images?: boolean;
-            /** @description Remove ads and tracking elements. Default true. */
+            /**
+             * @description Remove ads and tracking elements. Default true.
+             * @example true
+             */
             blockAds?: boolean;
-            /** @description Remove cookie and consent banners. Default true. Set false to keep them; a banner the site adds with scripts after load is kept only when the page is rendered. */
+            /**
+             * @description Remove cookie and consent banners. Default true. Set false to keep them; a banner the site adds with scripts after load is kept only when the page is rendered.
+             * @example true
+             */
             dismissCookies?: boolean;
-            /** @description Close newsletter and promotion popups when the page is rendered. Default true. Set false to keep them. */
+            /**
+             * @description Close newsletter and promotion popups when the page is rendered. Default true. Set false to keep them.
+             * @example true
+             */
             dismissPopups?: boolean;
-            /** @description Always read the page in a browser, as a visitor sees it once its scripts have run. Default false: the page is read in a browser only when its HTML is not enough. Combine with dismissCookies and dismissPopups set to false to keep what scripts add after load. */
+            /**
+             * @description Always read the page in a browser, as a visitor sees it once its scripts have run. Default false: the page is read in a browser only when its HTML is not enough. Combine with dismissCookies and dismissPopups set to false to keep what scripts add after load.
+             * @example false
+             */
             render?: boolean;
-            /** @description Keep inline links in the markdown. By default links are kept wherever the page text carries them. Set true to keep them on every page, or false for the densest prose. */
+            /**
+             * @description Keep inline links in the markdown. By default links are kept wherever the page text carries them. Set true to keep them on every page, or false for the densest prose.
+             * @example true
+             */
             includeLinks?: boolean;
-            /** @description Extra milliseconds to let the page settle before capture. */
+            /**
+             * @description Extra milliseconds to let the page settle before capture.
+             * @example 0
+             */
             waitFor?: number;
             /**
              * @description A CSS selector to wait for before capture. The page is rendered in a browser and read once an element matching it exists, or when the time budget runs out, in which case the result says the element never appeared.
              * @example .price
              */
             waitForSelector?: string;
-            /** @description Render the page as a phone would see it: a phone-sized screen, touch and a mobile browser identity. Use it for sites that serve different content to phones. */
+            /**
+             * @description Render the page as a phone would see it: a phone-sized screen, touch and a mobile browser identity. Use it for sites that serve different content to phones.
+             * @example false
+             */
             mobile?: boolean;
-            /** @description Per-page time budget, in milliseconds. */
+            /**
+             * @description Per-page time budget, in milliseconds.
+             * @example 30000
+             */
             timeout?: number;
             /** @description Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region. */
             location?: components["schemas"]["LocationDto"];
-            /** @description Extra request headers to send when fetching each page. */
+            /**
+             * @description Extra request headers to send when fetching each page.
+             * @example {
+             *       "Accept-Language": "en-US"
+             *     }
+             */
             headers?: {
                 [key: string]: string;
             };
-            /** @description Preserve document structure over prose density. Default off. */
+            /**
+             * @description Preserve document structure over prose density. Default off.
+             * @example false
+             */
             preferStructure?: boolean;
-            /** @description Serve a page from cache if younger than this many milliseconds. */
+            /**
+             * @description Serve a page from cache if younger than this many milliseconds.
+             * @example 172800000
+             */
             maxAge?: number;
         };
         CrawlRequestDto: {
@@ -2296,7 +2502,10 @@ export interface components {
              * @enum {string}
              */
             discoveredVia: "requested" | "sitemap" | "link";
-            /** @description Human-readable failure message. Set when this page failed. */
+            /**
+             * @description Human-readable failure message. Set when this page failed.
+             * @example null
+             */
             error: string | null;
             /**
              * @description Stable machine-readable failure code. Set when this page failed.
@@ -2400,9 +2609,15 @@ export interface components {
              * @example connect ETIMEDOUT
              */
             error: string | null;
-            /** @description When the delivery succeeded (ISO 8601). */
+            /**
+             * @description When the delivery succeeded (ISO 8601).
+             * @example 2026-12-20T06:01:02.000Z
+             */
             deliveredAt: string | null;
-            /** @description When the delivery was first created (ISO 8601). */
+            /**
+             * @description When the delivery was first created (ISO 8601).
+             * @example 2026-12-20T06:01:00.000Z
+             */
             createdAt: string;
         };
         WebhookDeliveriesResponseDto: {
@@ -2605,9 +2820,15 @@ export interface components {
              * @example 2026-11-01T06:00:00.000Z
              */
             firstSeenAt: string;
-            /** @description Link to the employer's posting. */
+            /**
+             * @description Link to the employer's posting.
+             * @example https://boards.greenhouse.io/acme/jobs/4012345
+             */
             url: string | null;
-            /** @description Direct apply link, when different. */
+            /**
+             * @description Direct apply link, when different.
+             * @example https://boards.greenhouse.io/acme/jobs/4012345#app
+             */
             applyUrl: string | null;
             pay: components["schemas"]["JobsIndexPayDto"] | null;
             /**
@@ -2633,14 +2854,20 @@ export interface components {
              * @example 3
              */
             experienceYears: number | null;
-            /** @description True when the posting says it sponsors work visas, false when it says it does not. Null when it does not say. */
+            /**
+             * @description True when the posting says it sponsors work visas, false when it says it does not. Null when it does not say.
+             * @example true
+             */
             visaSponsorship: boolean | null;
             /**
              * @description Lowest education the posting requires: high_school, associate, bachelor, master or phd, or none when it says no degree is needed. Null when it does not say.
              * @example bachelor
              */
             education: string | null;
-            /** @description Present when includeDescriptions is true. */
+            /**
+             * @description Present when includeDescriptions is true.
+             * @example You will design and run the data pipelines behind our analytics product, working in Python and PostgreSQL.
+             */
             description?: string | null;
         };
         JobsIndexSearchResponseDto: {
@@ -2684,19 +2911,28 @@ export interface components {
             closed: number;
         };
         JobsIndexChangePostingDto: {
+            /** @example Senior Data Engineer */
             title: string;
+            /** @example Engineering */
             department: string | null;
+            /** @example Berlin, Germany */
             location: string | null;
             /**
              * @description intern, junior, mid, senior, lead, manager, director, vp or c-level, from the title.
              * @example senior
              */
             seniority: string;
+            /** @example greenhouse */
             board: string;
+            /** @example https://boards.greenhouse.io/acme/jobs/4012345 */
             url: string | null;
+            /** @example 2026-12-02T00:00:00.000Z */
             postedAt: string | null;
+            /** @example 2026-12-02T06:00:00.000Z */
             firstSeenAt: string;
+            /** @example null */
             closedAt: string | null;
+            /** @example You will design and run the data pipelines behind our analytics product, working in Python and PostgreSQL. */
             description?: string | null;
         };
         JobsIndexCompanyChangesDto: {
@@ -2704,17 +2940,63 @@ export interface components {
             domain: string;
             /** @example Acme */
             company: string | null;
-            /** @description When we last read the company. */
+            /**
+             * @description When we last read the company.
+             * @example 2026-12-20T04:00:00.000Z
+             */
             lastReadAt: string | null;
+            /** @example 2026-12-01T00:00:00.000Z */
             since: string;
             totals: components["schemas"]["JobsIndexCountsDto"];
+            /**
+             * @example {
+             *       "Engineering": {
+             *         "open": 18,
+             *         "opened": 4,
+             *         "closed": 1
+             *       },
+             *       "Sales": {
+             *         "open": 9,
+             *         "opened": 2,
+             *         "closed": 2
+             *       }
+             *     }
+             */
             byDepartment: {
                 [key: string]: components["schemas"]["JobsIndexCountsDto"];
             };
+            /**
+             * @example {
+             *       "senior": {
+             *         "open": 12,
+             *         "opened": 3,
+             *         "closed": 1
+             *       },
+             *       "mid": {
+             *         "open": 15,
+             *         "opened": 3,
+             *         "closed": 2
+             *       }
+             *     }
+             */
             bySeniority: {
                 [key: string]: components["schemas"]["JobsIndexCountsDto"];
             };
-            /** @description The top locations by open jobs. */
+            /**
+             * @description The top locations by open jobs.
+             * @example {
+             *       "Berlin, Germany": {
+             *         "open": 14,
+             *         "opened": 3,
+             *         "closed": 1
+             *       },
+             *       "Remote": {
+             *         "open": 8,
+             *         "opened": 2,
+             *         "closed": 1
+             *       }
+             *     }
+             */
             byLocation: {
                 [key: string]: components["schemas"]["JobsIndexCountsDto"];
             };
@@ -2722,7 +3004,10 @@ export interface components {
             opened: components["schemas"]["JobsIndexChangePostingDto"][];
             /** @description Newest first, up to 200. */
             closed: components["schemas"]["JobsIndexChangePostingDto"][];
-            /** @description True when the company had more postings than one call reports. */
+            /**
+             * @description True when the company had more postings than one call reports.
+             * @example false
+             */
             truncated: boolean;
         };
         JobsIndexChangesResponseDto: {
@@ -2882,7 +3167,9 @@ export interface components {
              *     ]
              */
             aliases: string[];
+            /** @example Stripe builds payments infrastructure for businesses of every size, from online checkout to billing and fraud prevention. */
             description: string | null;
+            /** @example Financial infrastructure to grow your revenue */
             tagline: string | null;
             /**
              * @description The LinkedIn industry label.
@@ -2914,7 +3201,19 @@ export interface components {
             /** @example https://www.linkedin.com/company/stripe/ */
             linkedinUrl: string | null;
             socials: components["schemas"]["BrandSocialDto"][];
-            /** @description Where each field came from and when it was last seen there, keyed by field name. */
+            /**
+             * @description Where each field came from and when it was last seen there, keyed by field name.
+             * @example {
+             *       "name": {
+             *         "source": "company_website",
+             *         "seenAt": "2026-11-28T09:41:00.000Z"
+             *       },
+             *       "description": {
+             *         "source": "public_profile",
+             *         "seenAt": "2026-11-20T14:02:00.000Z"
+             *       }
+             *     }
+             */
             sources: {
                 [key: string]: components["schemas"]["CompanyFieldSourceDto"];
             };
@@ -3007,7 +3306,10 @@ export interface components {
         };
         CompanySearchDataDto: {
             results: components["schemas"]["CompanyDto"][];
-            /** @description Pass this as cursor for the next page. Null on the last page. */
+            /**
+             * @description Pass this as cursor for the next page. Null on the last page.
+             * @example eyJvZmZzZXQiOjI1fQ
+             */
             nextCursor: string | null;
             /**
              * @description Matches across all pages, when asked for.
@@ -3192,6 +3494,7 @@ export interface components {
             type: "vc" | "pe" | "cvc" | "growth" | "family_office" | "accelerator" | "syndicate" | "angel_network" | "angel" | "other" | null;
             /** @example sequoiacap.com */
             domain: string | null;
+            /** @example Early-stage venture firm backing software and fintech founders in Europe and North America. */
             description: string | null;
             headquarters: components["schemas"]["CompanyHeadquartersDto"];
             /** @example 1972 */
@@ -3207,7 +3510,10 @@ export interface components {
         };
         InvestorSearchDataDto: {
             results: components["schemas"]["InvestorDto"][];
-            /** @description Pass this as cursor for the next page. Null on the last page. */
+            /**
+             * @description Pass this as cursor for the next page. Null on the last page.
+             * @example eyJvZmZzZXQiOjI1fQ
+             */
             nextCursor: string | null;
             /**
              * @description Matches across all pages, when asked for.
@@ -3261,7 +3567,10 @@ export interface components {
         };
         InvestorPortfolioDataDto: {
             companies: components["schemas"]["InvestmentDto"][];
-            /** @description Pass this as cursor for the next page. Null on the last page. */
+            /**
+             * @description Pass this as cursor for the next page. Null on the last page.
+             * @example eyJvZmZzZXQiOjI1fQ
+             */
             nextCursor: string | null;
             /**
              * @description Companies in the whole portfolio.
@@ -3334,11 +3643,27 @@ export interface components {
              * @example https://example.com/products/widget
              */
             url: string;
-            /** @description The extracted data, shaped by your schema and/or prompt. Null when nothing matched. */
+            /**
+             * @description The extracted data, shaped by your schema and/or prompt. Null when nothing matched.
+             * @example {
+             *       "name": "Widget Pro",
+             *       "price": 49,
+             *       "currency": "USD",
+             *       "inStock": true
+             *     }
+             */
             data: {
                 [key: string]: unknown;
             } | null;
-            /** @description Per-field confidence and source passage, keyed by field name. Present only when `showConfidence` is set. */
+            /**
+             * @description Per-field confidence and source passage, keyed by field name. Present only when `showConfidence` is set.
+             * @example {
+             *       "price": {
+             *         "confidence": 0.92,
+             *         "evidence": "Priced at $49.00 with free shipping."
+             *       }
+             *     }
+             */
             fields?: {
                 [key: string]: components["schemas"]["FieldProvenanceDto"];
             };
@@ -3349,17 +3674,36 @@ export interface components {
             error: string | null;
         };
         MergedEntityDto: {
-            /** @description The unioned data for one entity, filled across every contributing page. */
+            /**
+             * @description The unioned data for one entity, filled across every contributing page.
+             * @example {
+             *       "name": "Widget Pro",
+             *       "price": 49,
+             *       "currency": "USD",
+             *       "rating": 4.6
+             *     }
+             */
             data: {
                 [key: string]: unknown;
             };
-            /** @description Every source URL that contributed to this entity. */
+            /**
+             * @description Every source URL that contributed to this entity.
+             * @example [
+             *       "https://example.com/products/widget",
+             *       "https://example.com/compare/widgets"
+             *     ]
+             */
             sources: string[];
         };
         ExtractResultDto: {
             /** @description One result per extracted page. */
             results: components["schemas"]["ExtractItemResultDto"][];
-            /** @description The concrete URLs actually extracted, after wildcard and web-search expansion. Present only when `showSources` is set. */
+            /**
+             * @description The concrete URLs actually extracted, after wildcard and web-search expansion. Present only when `showSources` is set.
+             * @example [
+             *       "https://example.com/products/widget"
+             *     ]
+             */
             sources?: string[];
             /** @description The deduplicated collection, one row per entity. Present only when `mergeEntities` is set. */
             collection?: components["schemas"]["MergedEntityDto"][];
@@ -3607,7 +3951,10 @@ export interface components {
              * @example the Pro plan price drops below $50 a month
              */
             goal?: string;
-            /** @description Stable id of this target within the monitor. */
+            /**
+             * @description Stable id of this target within the monitor.
+             * @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d71
+             */
             id: string;
         };
         MonitorSiteTargetResponseDto: {
@@ -3650,7 +3997,10 @@ export interface components {
              * @example new senior backend roles
              */
             goal?: string;
-            /** @description Stable id of this target within the monitor. */
+            /**
+             * @description Stable id of this target within the monitor.
+             * @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d72
+             */
             id: string;
         };
         MonitorSearchTargetResponseDto: {
@@ -3700,7 +4050,10 @@ export interface components {
              * @example news about the company being acquired
              */
             goal?: string;
-            /** @description Stable id of this target within the monitor. */
+            /**
+             * @description Stable id of this target within the monitor.
+             * @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d73
+             */
             id: string;
         };
         MonitorScheduleResponseDto: {
@@ -3708,43 +4061,70 @@ export interface components {
             every: "15m" | "30m" | "1h" | "2h" | "6h" | "12h" | "1d" | "7d";
         };
         MonitorWebhookResponseDto: {
+            /** @example https://example.com/hooks/hydrafetch */
             url: string;
             events: ("change" | "completed")[];
         };
         MonitorCheckSummaryDto: {
+            /** @example 019f3c1a-2b4d-7e8f-9a1b-3c5d7e9f1a2b */
             id: string;
-            /** @enum {string} */
+            /**
+             * @example completed
+             * @enum {string}
+             */
             status: "running" | "completed" | "partial" | "failed" | "skipped_no_credits" | "skipped_overlap";
             /** @enum {string} */
             trigger: "scheduled" | "manual";
-            /** @description Pages this check reads. */
+            /**
+             * @description Pages this check reads.
+             * @example 12
+             */
             totalPages: number;
+            /** @example 9 */
             same: number;
+            /** @example 2 */
             changed: number;
+            /** @example 1 */
             new: number;
+            /** @example 0 */
             removed: number;
-            /** @description Pages we could not read this time. Never counted as a change. */
+            /**
+             * @description Pages we could not read this time. Never counted as a change.
+             * @example 0
+             */
             error: number;
+            /** @example 12 */
             creditsUsed: number;
+            /** @example 2026-12-20T06:00:00.000Z */
             startedAt: string;
+            /** @example 2026-12-20T06:00:41.000Z */
             finishedAt: string | null;
         };
         MonitorResponseDto: {
+            /** @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d70 */
             id: string;
+            /** @example Competitor pricing */
             name: string;
             /** @enum {string} */
             status: "active" | "paused";
-            /** @enum {string|null} */
+            /**
+             * @example null
+             * @enum {string|null}
+             */
             pausedReason: "user" | "plan" | "failing" | null;
             schedule: components["schemas"]["MonitorScheduleResponseDto"];
             targets: (components["schemas"]["MonitorPagesTargetResponseDto"] | components["schemas"]["MonitorSiteTargetResponseDto"] | components["schemas"]["MonitorSearchTargetResponseDto"])[];
             webhook: components["schemas"]["MonitorWebhookResponseDto"] | null;
+            /** @example 30 */
             retentionDays: number;
             /** @enum {string} */
             email: "off" | "daily";
+            /** @example 2026-12-21T06:00:00.000Z */
             nextRunAt: string | null;
+            /** @example 2026-12-20T06:00:00.000Z */
             lastRunAt: string | null;
             lastCheck: components["schemas"]["MonitorCheckSummaryDto"] | null;
+            /** @example 2026-12-01T09:12:00.000Z */
             createdAt: string;
         };
         MonitorEnvelopeDto: {
@@ -3793,51 +4173,95 @@ export interface components {
             meta: components["schemas"]["WebResponseMeta"];
         };
         MonitorJudgeDto: {
-            /** @description Whether the change matched the target's goal. */
+            /**
+             * @description Whether the change matched the target's goal.
+             * @example true
+             */
             match: boolean;
-            /** @description One sentence on what in the change decided it. */
+            /**
+             * @description One sentence on what in the change decided it.
+             * @example The Pro plan went up from $39 to $49 a month.
+             */
             reason: string;
         };
         MonitorFieldChangeDto: {
             /** @example Product.offers.price */
             field: string;
+            /** @example 39.00 */
             previous: string | null;
+            /** @example 49.00 */
             current: string | null;
         };
         MonitorChangeDto: {
+            /** @example https://example.com/pricing */
             url: string;
+            /** @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d71 */
             targetId: string;
-            /** @enum {string} */
+            /**
+             * @example changed
+             * @enum {string}
+             */
             status: "same" | "new" | "changed" | "removed" | "error";
-            /** @description Title of a page that appeared on a site, or of a new search result. */
+            /**
+             * @description Title of a page that appeared on a site, or of a new search result.
+             * @example Pricing | Example
+             */
             title: string | null;
-            /** @description Opening lines of a page that appeared on a site, or the snippet of a new search result. */
+            /**
+             * @description Opening lines of a page that appeared on a site, or the snippet of a new search result.
+             * @example Starter $19 a month, Pro $49 a month, billed yearly.
+             */
             excerpt: string | null;
             /** @description The verdict against the target's goal. Null when the target has no goal, the change was not checked, or the check could not be made. */
             judge: components["schemas"]["MonitorJudgeDto"] | null;
-            /** @description Unified diff of the page text. */
+            /**
+             * @description Unified diff of the page text.
+             * @example @@ -3 +3 @@
+             *     -Pro $39 a month
+             *     +Pro $49 a month
+             */
             diff: string | null;
             fieldChanges: components["schemas"]["MonitorFieldChangeDto"][];
+            /** @example null */
             error?: string | null;
+            /** @example 2026-12-20T06:00:38.000Z */
             detectedAt: string;
         };
         MonitorCheckResponseDto: {
+            /** @example 019f3c1a-2b4d-7e8f-9a1b-3c5d7e9f1a2b */
             id: string;
-            /** @enum {string} */
+            /**
+             * @example completed
+             * @enum {string}
+             */
             status: "running" | "completed" | "partial" | "failed" | "skipped_no_credits" | "skipped_overlap";
             /** @enum {string} */
             trigger: "scheduled" | "manual";
-            /** @description Pages this check reads. */
+            /**
+             * @description Pages this check reads.
+             * @example 12
+             */
             totalPages: number;
+            /** @example 9 */
             same: number;
+            /** @example 2 */
             changed: number;
+            /** @example 1 */
             new: number;
+            /** @example 0 */
             removed: number;
-            /** @description Pages we could not read this time. Never counted as a change. */
+            /**
+             * @description Pages we could not read this time. Never counted as a change.
+             * @example 0
+             */
             error: number;
+            /** @example 12 */
             creditsUsed: number;
+            /** @example 2026-12-20T06:00:00.000Z */
             startedAt: string;
+            /** @example 2026-12-20T06:00:41.000Z */
             finishedAt: string | null;
+            /** @example 019f3b77-0c2e-7a41-8d5f-6e2a9b1c4d70 */
             monitorId: string;
             changes: components["schemas"]["MonitorChangeDto"][];
         };
@@ -3864,9 +4288,15 @@ export interface components {
             note?: string;
         };
         ResultFeedbackDataDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @example 019f3c2e-5a7b-7d1c-8e3f-2a4b6c8d0e1f
+             */
             id: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @example 019f3c2d-8b1a-7c3e-9f20-4d6b8a1e2c53
+             */
             requestId: string;
             /** @enum {string} */
             rating: "good" | "bad";
