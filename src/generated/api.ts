@@ -7,7 +7,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get a job
+         * Get an async call
          * @description Poll a call that answered 202. Completed jobs carry exactly the body the call returns when it answers in time; failed jobs carry the error it would have answered with. Results are kept for an hour.
          */
         get: operations["jobsGet"];
@@ -34,7 +34,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve many brands
-         * @description The same lookup for up to 50 domains at once. Only resolved brands are billed.
+         * @description The same lookup for up to 50 domains at once.
          */
         post: operations["brandBatch"];
         delete?: never;
@@ -52,7 +52,7 @@ export interface paths {
         };
         /**
          * Search brands
-         * @description Find brands we already hold by company name or domain, so you can turn what a user typed into a domain and then resolve it. Returns the domain, name, primary logo and primary colour — enough to render a picker. Never resolves a new domain, and is not billed.
+         * @description Find brands we already hold by company name or domain, so you can turn what a user typed into a domain and then resolve it. Returns the domain, name, primary logo and primary colour, enough to render a picker. Never resolves a new domain.
          */
         get: operations["brandSearch"];
         put?: never;
@@ -114,7 +114,7 @@ export interface paths {
         put?: never;
         /**
          * Screenshot a page
-         * @description Capture a full-page PNG screenshot of a rendered page.
+         * @description Capture a PNG screenshot of a rendered page: the visible viewport, or the whole page when fullPage is true.
          */
         post: operations["mediaScreenshot"];
         delete?: never;
@@ -154,7 +154,7 @@ export interface paths {
         put?: never;
         /**
          * Map a site
-         * @description Quickly enumerate a site's URLs without scraping them. Costs one credit.
+         * @description Quickly enumerate a site's URLs without scraping them.
          */
         post: operations["crawlMapUrls"];
         delete?: never;
@@ -174,7 +174,7 @@ export interface paths {
         put?: never;
         /**
          * Start a crawl
-         * @description Discover and scrape a whole site as one asynchronous job. Returns a crawl id immediately; poll it or register a webhook. One credit per page scraped.
+         * @description Discover and scrape a whole site as one asynchronous job. Returns a crawl id immediately; poll it or register a webhook.
          */
         post: operations["crawlStartCrawl"];
         delete?: never;
@@ -194,7 +194,7 @@ export interface paths {
         put?: never;
         /**
          * Start a batch
-         * @description Scrape an explicit list of URLs as one asynchronous job. Returns a batch id immediately; poll it or register a webhook. One credit per URL scraped.
+         * @description Scrape an explicit list of URLs as one asynchronous job. Returns a batch id immediately; poll it or register a webhook.
          */
         post: operations["crawlStartBatch"];
         delete?: never;
@@ -302,7 +302,7 @@ export interface paths {
         put?: never;
         /**
          * Search the web
-         * @description Search the web for a query and get back ranked results: title, url and snippet. Costs 1 credit. Set `scrapeResults` to true to also fetch each result as clean data, which costs 1 additional credit per page scraped.
+         * @description Search the web for a query and get back ranked results: title, url and snippet. Set `scrapeResults` to true to also fetch each result as clean data.
          */
         post: operations["searchRun"];
         delete?: never;
@@ -322,7 +322,7 @@ export interface paths {
         put?: never;
         /**
          * Search open jobs across company career sites
-         * @description Search open jobs collected from company career sites and hiring platforms, by words in the title, the description or the skills it names, with optional location, remote and posted-within filters. Best matches first, and a small spelling mistake still matches. Costs 1 credit per 10 jobs returned; a search with no jobs is free.
+         * @description Search open jobs collected from company career sites and hiring platforms, by words in the title, the description or the skills it names, with optional location, remote and posted-within filters. Best matches first, and a small spelling mistake still matches.
          */
         post: operations["jobsIndexSearch"];
         delete?: never;
@@ -342,7 +342,7 @@ export interface paths {
         put?: never;
         /**
          * What changed in a company's hiring
-         * @description For each company website, what is open now and what opened and closed since a date, by department, seniority and location, with the postings themselves. Costs 1 credit per company we have jobs for; companies we do not track are free.
+         * @description For each company website, what is open now and what opened and closed since a date, by department, seniority and location, with the postings themselves.
          */
         post: operations["jobsIndexChanges"];
         delete?: never;
@@ -362,7 +362,7 @@ export interface paths {
         put?: never;
         /**
          * Search the news
-         * @description Find recent news articles about a query, newest first, each with its outlet and publish time. Costs 1 credit; a search that finds nothing is free. Set `scrapeResults` to true to also read each article as clean data, at 1 additional credit per article read.
+         * @description Find recent news articles about a query, newest first, each with its outlet and publish time. Set `scrapeResults` to true to also read each article as clean data.
          */
         post: operations["newsRun"];
         delete?: never;
@@ -380,7 +380,7 @@ export interface paths {
         };
         /**
          * Enrich a company
-         * @description One company by its domain or LinkedIn page: name, description, industry, headquarters, size, founding year, listing and social profiles, each field with where it came from and when it was last seen. A company we have never seen is read on the spot and filled in further over the following hours. Costs 5 credits; a company we cannot find is free.
+         * @description One company by its domain or LinkedIn page: name, description, industry, headquarters, size, founding year, listing and social profiles, each field with where it came from and when it was last seen. A company we have never seen is read on the spot and filled in further over the following hours.
          */
         get: operations["companiesEnrich"];
         put?: never;
@@ -402,7 +402,7 @@ export interface paths {
         put?: never;
         /**
          * Search companies
-         * @description Find companies by words in their name or description and filter by headquarters country, industry, employee count, founding year and NAICS code. Page through any number of results with the cursor, or fetch only what changed since a date. Costs 1 credit per company returned; the total count is free.
+         * @description Find companies by words in their name or description and filter by headquarters country, industry, employee count, founding year and NAICS code. Page through any number of results with the cursor, or fetch only what changed since a date.
          */
         post: operations["companiesSearch"];
         delete?: never;
@@ -422,7 +422,7 @@ export interface paths {
         put?: never;
         /**
          * Match a company name
-         * @description Turn a company name, with any domain, country or LinkedIn page you have, into the companies it most likely is, best first, each with a score and what matched. Costs 1 credit; a name that matches nothing is free.
+         * @description Turn a company name, with any domain, country or LinkedIn page you have, into the companies it most likely is, best first, each with a score and what matched.
          */
         post: operations["companiesResolve"];
         delete?: never;
@@ -442,7 +442,7 @@ export interface paths {
         put?: never;
         /**
          * Search investors
-         * @description Find investment firms, and companies that invest, by name or domain and filter by investor type, the stages they back, headquarters country, how recently they invested and how many companies they backed. Sort by portfolio size or latest round, and page through any number of results with the cursor. Costs 1 credit per investor returned; the total count is free.
+         * @description Find investment firms, and companies that invest, by name or domain and filter by investor type, the stages they back, headquarters country, how recently they invested and how many companies they backed. Sort by portfolio size or latest round, and page through any number of results with the cursor.
          */
         post: operations["investorsSearch"];
         delete?: never;
@@ -460,7 +460,7 @@ export interface paths {
         };
         /**
          * Get an investor
-         * @description One investor by its id: name, type, domain, headquarters, founding year and a summary of its portfolio (companies backed, stages, first and latest round). An id that was merged into another investor answers with that investor. Costs 1 credit; an id we do not hold is free.
+         * @description One investor by its id: name, type, domain, headquarters, founding year and a summary of its portfolio (companies backed, stages, first and latest round). An id that was merged into another investor answers with that investor.
          */
         get: operations["investorsGet"];
         put?: never;
@@ -480,7 +480,7 @@ export interface paths {
         };
         /**
          * List an investor's portfolio
-         * @description The companies an investor backed, most recent round first, each with how many of its rounds the investor took part in, the stages and the first and latest round dates. Costs 1 credit per 10 companies returned; an id we do not hold is free.
+         * @description The companies an investor backed, most recent round first, each with how many of its rounds the investor took part in, the stages and the first and latest round dates.
          */
         get: operations["investorsPortfolio"];
         put?: never;
@@ -502,7 +502,7 @@ export interface paths {
         put?: never;
         /**
          * Extract structured data from URLs
-         * @description Pull schema-shaped JSON out of one or many pages in a single call. An LLM maps each page onto your schema and/or prompt. Point at a single page, a list, or a crawl scope with a trailing `/*` wildcard; optionally let web search find extra source pages, return per-field confidence with the source passage behind each value, and merge everything into one deduplicated collection of entities. Charged per page that returns data.
+         * @description Pull schema-shaped JSON out of one or many pages in a single call. An LLM maps each page onto your schema and/or prompt. Point at a single page, a list, or a crawl scope with a trailing `/*` wildcard; optionally let web search find extra source pages, return per-field confidence with the source passage behind each value, and merge everything into one deduplicated collection of entities.
          */
         post: operations["extractRun"];
         delete?: never;
@@ -523,7 +523,7 @@ export interface paths {
         put?: never;
         /**
          * Create a monitor
-         * @description Watch pages on a schedule and get told when they change. The first check runs within a minute and records each page; later checks report what changed. One credit per page checked. Paid plans only.
+         * @description Watch pages on a schedule and get told when they change. The first check runs within a minute and records each page; later checks report what changed. Paid plans only.
          */
         post: operations["monitorsCreate"];
         delete?: never;
@@ -571,7 +571,7 @@ export interface paths {
         put?: never;
         /**
          * Check a monitor now
-         * @description Start a check right away, outside its schedule. One credit per page checked.
+         * @description Start a check right away, outside its schedule.
          */
         post: operations["monitorsRun"];
         delete?: never;
@@ -631,7 +631,7 @@ export interface paths {
         put?: never;
         /**
          * Rate a result
-         * @description Tell us whether a result was accurate. Rate a request by its id (the X-Request-Id header) or by the URL it read. Rating the same request again replaces the earlier rating. Free.
+         * @description Tell us whether a result was accurate. Rate a request by its id (the X-Request-Id header) or by the URL it read. Rating the same request again replaces the earlier rating.
          */
         post: operations["resultFeedbackRateResult"];
         delete?: never;
@@ -811,16 +811,6 @@ export interface components {
             terms?: string;
             /** @example https://docs.stripe.com */
             docs?: string;
-        };
-        BrandFieldProvenanceDto: {
-            /**
-             * @description `declared` the site said it in its own markup. `harvested` we processed an asset or read its CSS. `inferred` we worked it out rather than read it, such as a name taken from the domain. `external` an enrichment source rather than the site.
-             * @example declared
-             * @enum {string}
-             */
-            source: "declared" | "harvested" | "inferred" | "external";
-            /** @example 0.9 */
-            confidence?: number;
         };
         BrandAddressDto: {
             /** @example 354 Oyster Point Blvd */
@@ -1262,22 +1252,6 @@ export interface components {
              * @example 2010
              */
             foundedYear?: number;
-            /**
-             * @description Per-field provenance, keyed by field name. Lets you tell "their markup says this" from "a model guessed this".
-             * @example {
-             *       "name": {
-             *         "source": "declared",
-             *         "confidence": 1
-             *       },
-             *       "colors": {
-             *         "source": "harvested",
-             *         "confidence": 0.9
-             *       }
-             *     }
-             */
-            sources: {
-                [key: string]: components["schemas"]["BrandFieldProvenanceDto"];
-            };
             /** @example 2026-08-22T10:14:03.000Z */
             resolvedAt: string | null;
             /** @description The design system, present when you ask for it with `include=styleguide`. Null when the site could not be read. */
@@ -1380,8 +1354,6 @@ export interface components {
             maxAge?: number;
             /** @description Only serve from cache. If there is no fresh cached copy, return 404 instead of fetching. */
             cacheOnly?: boolean;
-            /** @description Persist the capture for later re-extraction. Default true. */
-            storeInCache?: boolean;
             /** @description Preserve document structure (headings, lists, tables) over prose density — good for marketing and service pages. Default off. */
             preferStructure?: boolean;
             /** @description Return a job id immediately instead of waiting for the result. Poll GET /v1/web/scrape/{id}. Opt in only: a synchronous call never degrades to a job id on its own, so you get a page or an error, not two response shapes. */
@@ -2479,7 +2451,10 @@ export interface components {
             max: number | null;
             /** @example EUR */
             currency: string | null;
-            /** @example year */
+            /**
+             * @description What the pay is for: hour, day, week, month or year. Null when the posting does not say, or names another period.
+             * @example year
+             */
             interval: string | null;
         };
         JobsIndexJobDto: {
@@ -2815,19 +2790,6 @@ export interface components {
             data: components["schemas"]["NewsResultDto"];
             meta: components["schemas"]["WebResponseMeta"];
         };
-        CompanyFieldSourceDto: {
-            /**
-             * @description `company_website` the company says it on its own site. `public_profile` a public company profile. `public_filing` a public registry filing. `open_data` an open knowledge base. `web_mentions` independent pages that agree on it. `estimate` we worked it out rather than read it. `reviewed` a person checked it. `earlier_record` a record we held before this one.
-             * @example company_website
-             * @enum {string}
-             */
-            source: "company_website" | "estimate" | "reviewed" | "public_profile" | "public_filing" | "open_data" | "web_mentions" | "earlier_record";
-            /**
-             * @description When the value was last seen at that source.
-             * @example 2026-11-28T09:41:00.000Z
-             */
-            seenAt: string;
-        };
         BrandNaicsDto: {
             /** @example 5223 */
             code: string;
@@ -2921,22 +2883,6 @@ export interface components {
             /** @example https://www.linkedin.com/company/stripe/ */
             linkedinUrl: string | null;
             socials: components["schemas"]["BrandSocialDto"][];
-            /**
-             * @description Where each field came from and when it was last seen there, keyed by field name.
-             * @example {
-             *       "name": {
-             *         "source": "company_website",
-             *         "seenAt": "2026-11-28T09:41:00.000Z"
-             *       },
-             *       "description": {
-             *         "source": "public_profile",
-             *         "seenAt": "2026-11-20T14:02:00.000Z"
-             *       }
-             *     }
-             */
-            sources: {
-                [key: string]: components["schemas"]["CompanyFieldSourceDto"];
-            };
             /**
              * @description When this record last changed.
              * @example 2026-12-01T10:14:03.000Z
@@ -4071,6 +4017,11 @@ export interface components {
              * @example 1
              */
             creditsUsed: number;
+            /**
+             * @description Credits left in your workspace after this request. Left out where nothing is charged at once: free requests, and work that runs on after the answer.
+             * @example 4999
+             */
+            creditsRemaining?: number;
         };
     };
     responses: never;
@@ -4133,7 +4084,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -4364,7 +4315,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -4546,7 +4497,7 @@ export interface operations {
         };
         responses: {
             /** @description One entry per requested domain, in the order you sent them. */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4595,7 +4546,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -4837,7 +4788,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -5068,7 +5019,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -5308,7 +5259,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -5538,7 +5489,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -5784,7 +5735,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -6015,7 +5966,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -6220,7 +6171,7 @@ export interface operations {
         };
         responses: {
             /** @description The crawl was accepted. */
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6260,7 +6211,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -6465,7 +6416,7 @@ export interface operations {
         };
         responses: {
             /** @description The batch was accepted. */
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6505,7 +6456,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -6750,7 +6701,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -6967,7 +6918,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -7189,7 +7140,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -7406,7 +7357,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -7623,7 +7574,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -7840,7 +7791,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -8071,7 +8022,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -8325,7 +8276,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -8579,7 +8530,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -8833,7 +8784,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -9085,7 +9036,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -9316,7 +9267,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -9570,7 +9521,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -9824,7 +9775,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -10074,7 +10025,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -10306,7 +10257,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -10537,7 +10488,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -10777,7 +10728,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -10998,7 +10949,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -11237,7 +11188,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -11451,7 +11402,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -11671,7 +11622,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -11890,7 +11841,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -12132,7 +12083,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -12349,7 +12300,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"
@@ -12570,7 +12521,7 @@ export interface operations {
                      *       "success": false,
                      *       "error": {
                      *         "code": "UNAUTHORIZED",
-                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md"
+                     *         "message": "Missing X-API-Key header. Agents: https://hydrafetch.com/auth.md. No key yet? https://r.hydrafetch.com/<url> reads a page and https://s.hydrafetch.com/<words> searches, free and rate limited."
                      *       },
                      *       "meta": {
                      *         "requestId": "019e8a3c-9f0b-7c12-88ab-1d2e3f4a5b6c"

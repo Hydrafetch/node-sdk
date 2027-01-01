@@ -229,7 +229,7 @@ const [best] = await hf.resolveCompany('Stripe', { country: 'US' });
 console.log(best?.company.domain, best?.score, best?.matchedOn);
 ```
 
-`enrichCompany` returns `null` for a company we cannot find. `enriching: true` means we had not read the company's site yet: the answer has what we could read now, and asking again later returns a fuller record. Each field in `sources` says where it came from and when it was last seen there.
+`enrichCompany` returns `null` for a company we cannot find. `enriching: true` means we had not read the company's site yet: the answer has what we could read now, and asking again later returns a fuller record.
 
 Without a `query`, search results come in the order their records last changed, and the cursor pages through all of them. To keep your own copy in sync, page through once, then send `since` with the time you last started:
 

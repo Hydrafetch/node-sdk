@@ -148,7 +148,6 @@ export interface MonitorPage {
 
 export type Company = Schemas['CompanyDto'];
 
-export type CompanyFieldSource = Schemas['CompanyFieldSourceDto'];
 
 export type CompanyData = Schemas['CompanyDataDto'];
 
