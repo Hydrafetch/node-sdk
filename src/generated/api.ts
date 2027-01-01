@@ -380,7 +380,7 @@ export interface paths {
         };
         /**
          * Enrich a company
-         * @description One company by its domain or LinkedIn page: name, description, industry, headquarters, size, founding year, listing and social profiles, each field with where it came from and when it was last seen. A company we have never seen is read on the spot and filled in further over the following hours.
+         * @description One company by its domain or LinkedIn page: name, description, industry, headquarters, size, founding year, listing and social profiles. A company we have never seen is read on the spot and filled in further over the following hours.
          */
         get: operations["companiesEnrich"];
         put?: never;
